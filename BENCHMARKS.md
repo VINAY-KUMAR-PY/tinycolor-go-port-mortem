@@ -23,12 +23,25 @@ Microbenchmarks use the same fixed color strings and equivalent public operation
 
 The same 16-request mix was repeated 20,000 times per sample for 5 samples after 2,000 warm-up requests. The pinned JavaScript adapter measured 10069 / 11424 / 11882 requests/s (stddev 644); the native Go adapter measured 13512 / 14112 / 14277 requests/s (stddev 307). This includes JSON serialization, pipes, and protocol handling, but excludes process startup.
 
+## Operational metrics
+
+Operational measurements used the same 16-request mix for both adapters. Startup is measured separately from process spawn through the first complete JSONL response over 20 repetitions. Persistent results use 5 fresh process repetitions, each with 1,000 unmeasured warm-up requests and 5,000 sequential measured requests. Request latency is write-to-complete-response and percentiles use nearest rank over all measured requests.
+
+| Adapter | Startup min / median / p95 / max ms | Latency p50 / p90 / p95 / p99 / max us | Throughput min / median / max req/s | Representative / peak RSS |
+|---|---:|---:|---:|---:|
+| pinned JavaScript JSONL adapter | 57.461 / 68.669 / 85.147 / 93.678 | 110.275 / 249.445 / 309.677 / 465.774 / 1754.729 | 5891 / 7602 / 8925 | 61.89 MiB / 63.07 MiB |
+| native Go JSONL adapter | 26.193 / 30.515 / 34.548 / 35.594 | 79.846 / 195.852 / 248.466 / 389.186 / 4359.846 | 7798 / 9354 / 11945 | 8.79 MiB / 8.79 MiB |
+
+The measured native binary was 3,508,392 bytes. The production Docker image was 1,047,052 bytes using `docker image inspect .Size`. RSS is VmRSS and VmHWM from /proc/<pid>/status after warm-up and measurement. Individual startup samples, per-request latencies, per-repetition throughput, and memory readings are retained in [bench/results/operational.json](bench/results/operational.json).
+
 ## Commands and artifacts
 
 ```sh
 go test ./bench -run "^$" -bench . -benchmem -count 5
 node bench/reference_benchmark.cjs --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js --output bench/results/reference.json
 node bench/cli_benchmark.cjs --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js --target bin/tinycolor --output bench/results/cli-throughput.json
+make operational-metrics
+node scripts/verify-evidence-manifest.cjs
 ```
 
 Machine-readable evidence is committed under [bench/results](bench/results). The ignored raw Go benchmark text had size 5,571 bytes and SHA-256 `dc43e9dc4d2c29fce62a459b630e6bdf4332d98dc95ba2bc756784300db6b9bb`; parsed JSON retains every sample, iteration count, allocation result, and summary statistic.

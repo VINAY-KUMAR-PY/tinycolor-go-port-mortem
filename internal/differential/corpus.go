@@ -99,10 +99,6 @@ func (generator *splitMix64) integer(limit int) int {
 	return int(generator.next() % uint64(limit))
 }
 
-func (generator *splitMix64) choose(values []string) string {
-	return values[generator.integer(len(values))]
-}
-
 func generatedCases(seed uint64, count int, names []string) []requestCase {
 	generator := splitMix64{state: seed}
 	result := make([]requestCase, 0, count)

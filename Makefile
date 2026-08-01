@@ -1,4 +1,4 @@
-.PHONY: format format-check vet test race coverage build build-differential unsafe-check verify prepare-reference reference-test differential-smoke differential differential-final differential-multiseed fuzz-long benchmark parity-report verify-all clean
+.PHONY: format format-check vet test race coverage build build-differential unsafe-check evidence-verify verify prepare-reference reference-test differential-smoke differential differential-final differential-multiseed fuzz-long benchmark operational-metrics parity-report verify-all clean
 
 GO ?= go
 NODE ?= node
@@ -38,6 +38,9 @@ build-differential:
 
 unsafe-check:
 	$(GO) test ./tests/port
+
+evidence-verify:
+	$(NODE) scripts/verify-evidence-manifest.cjs
 
 verify: format-check vet test build unsafe-check
 
@@ -79,12 +82,15 @@ benchmark: prepare-reference build
 	$(NODE) bench/reference_benchmark.cjs --reference $(REFERENCE) --output bench/results/reference.json
 	$(NODE) bench/cli_benchmark.cjs --reference $(REFERENCE) --target $(BINARY) --output bench/results/cli-throughput.json
 
+operational-metrics:
+	bash scripts/run-operational-metrics.sh
+
 parity-report:
 	$(NODE) scripts/render-parity-report.cjs --results differential/results --output DIFFERENTIAL_REPORT.md
 	$(NODE) scripts/render-benchmark-report.cjs --results bench/results --output BENCHMARKS.md
 	$(NODE) scripts/render-evidence-manifest.cjs
 
-verify-all: verify reference-test differential-smoke
+verify-all: verify evidence-verify reference-test differential-smoke
 
 clean:
 	$(GO) clean -testcache

@@ -1,0 +1,65 @@
+# Port Mortem 2026 submission
+
+## Submission form text
+
+**Project name:** TinyColor Go Port Mortem
+
+**Track:** Track F — JavaScript -> Go
+
+**Source language:** JavaScript
+
+**Target language:** Go
+
+**Public repository:** https://github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem
+
+**Original repository:** https://github.com/bgrins/TinyColor
+
+**Original commit:** `b49018c9f2dbca313d80d7a4dad25e26143cfe01`
+
+**Final source revision:** the commit referenced by annotated tag `port-mortem-final`. The tag is planned for the commit containing this submission document and is created only after its `verify` and `differential` CI jobs pass. Evaluators can resolve the literal SHA with `git rev-parse port-mortem-final^{commit}`.
+
+**Build:** `go build -trimpath -o bin/tinycolor ./cmd/tinycolor`
+
+**Test:** `make verify`
+
+**Run:** `printf '%s\n' '{"op":"inspect","input":"rebeccapurple"}' | ./bin/tinycolor`
+
+**Docker:** `docker build -t tinycolor-go-port-mortem .` then stream JSON Lines to `docker run --rm -i tinycolor-go-port-mortem`
+
+## Project summary
+
+TinyColor Go Port Mortem is a native, standard-library-only Go port of TinyColor's parsing, conversion, formatting, transformations, mixing, readability, palettes, named colors, and legacy filters. It provides a reusable Go package and a persistent JSON Lines CLI. The production package and CLI use no Node, Deno, JavaScript, embedded engine, wrapper, proxy, cgo, or `unsafe`.
+
+The protected original Deno tests produced 45 passed, 0 failed, and 1 ignored. Five deterministic final differential runs compared 454,651 requests against the size- and SHA-256-gated original `tinycolor.js`: zero unexpected mismatches, crashes, timeouts, or malformed responses were observed. Four genuine Go parity defects discovered during that work were fixed and retained as native and curated regression tests.
+
+Seven native fuzz targets completed 25,586,709 executions without a failure. Recorded Go package coverage is approximately 92.1%. Benchmark evidence covers equivalent in-process operations, persistent JSONL throughput, process startup, p50/p90/p95/p99/max request latency, RSS, binary size, and production image size. On the recorded Docker Desktop laptop environment, the Go adapter's median startup was 30.515 ms, median persistent throughput was 9,354 requests/s, peak RSS was 8.79 MiB, the measured unstripped benchmark binary was 3,508,392 bytes, and the stripped scratch image was 1,047,052 bytes. These single-host results are directional, not universal performance claims.
+
+## CI and evidence
+
+The release gate requires both GitHub Actions jobs to be green:
+
+- `verify`: formatting, vet, unit tests, race detector, coverage, native build, CLI smoke, and forbidden-import audit
+- `differential`: pinned-reference preparation, adapter tests, native adapter builds, and curated plus generated comparisons
+
+Primary evidence:
+
+- [FINAL_AUDIT.md](FINAL_AUDIT.md)
+- [EVALUATOR_REPRODUCTION.md](EVALUATOR_REPRODUCTION.md)
+- [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md)
+- [PARITY_SCOPE.md](PARITY_SCOPE.md)
+- [FUZZ_REPORT.md](FUZZ_REPORT.md)
+- [BENCHMARKS.md](BENCHMARKS.md)
+- [EVIDENCE_MANIFEST.json](EVIDENCE_MANIFEST.json)
+- [DECISIONS.md](DECISIONS.md)
+
+## Known limitations
+
+The port intentionally uses Go value semantics rather than JavaScript object mutation. Dynamic object-input constructors, plugins, browser/global packaging, DOM behavior, object identity, and nondeterministic `random()` output are outside scope. Generic Go polyad sizes other than the public upstream triad/tetrad equivalents are extensions rather than parity claims. The finite deterministic and fuzz campaigns are strong reproducible evidence but do not prove equivalence for every possible input or platform.
+
+## AI assistance disclosure
+
+OpenAI Codex assisted with source analysis, implementation, tests, differential tooling, review, and documentation. All claims above are tied to commands, machine-readable outputs, hashes, and CI rather than accepted solely from AI-generated text.
+
+## Evaluator notes
+
+Start with `make verify`. Differential testing additionally needs Node 24 and `make differential-smoke`; reference preparation downloads only the commit-pinned file and verifies size and SHA-256. On Windows systems where Application Control blocks unsigned Go-generated test executables, run `scripts/verify.ps1`; it automatically uses the official Go container without disabling security controls. A complete fresh-clone transcript and Docker route are in [EVALUATOR_REPRODUCTION.md](EVALUATOR_REPRODUCTION.md).

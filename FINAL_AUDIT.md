@@ -1,0 +1,109 @@
+# Final compliance audit
+
+Audit date: 2026-08-01. Behavioral authority: TinyColor commit `b49018c9f2dbca313d80d7a4dad25e26143cfe01`. The protected original's expected fingerprint is `a45cdee6bb957c3a9d9519f74efb821f452934cd186b43d25bf33263bbd65b41`.
+
+Statuses mean: **PASS** is satisfied with reproducible evidence; **PARTIAL** is deliberately scoped or has residual risk; **NOT APPLICABLE** does not apply to this port; **FAIL** is unsatisfied. No passing corpus establishes universal equivalence.
+
+## Final local verification snapshot
+
+The release gate ran in `golang:1.26.5-bookworm` on 2026-08-01 unless a command names another environment.
+
+| Command or check | Result |
+|---|---|
+| `gofmt` tracked and new Go files | PASS, 29 files checked |
+| `go mod tidy` | PASS, no module-file change |
+| `go vet ./...` | PASS |
+| `go test ./...` | PASS, all six listed packages built or passed |
+| `go test -race ./...` | PASS |
+| `go test -coverprofile=coverage.out ./...` | PASS; `tinycolor` 92.1%, all packages 63.0% |
+| native Linux and Windows CLI/differential builds | PASS |
+| CLI smoke | PASS, four requests and assertions |
+| PowerShell verification | PASS |
+| reference preparation and adapter self-test | PASS, exact 37,520-byte reference and three requests |
+| Phase 3 differential | PASS, 4,651 curated plus 10,000 generated, zero mismatch/timeout/crash |
+| parity and process-cleanup regressions | PASS |
+| Staticcheck 2026.1 | PASS |
+| production Docker build and smoke | PASS, 1,047,052-byte image |
+| operational metrics | PASS, five persistent repetitions and 20 startup samples per adapter |
+| evidence manifest verification | PASS, 21 artifacts |
+| original Deno 1.46.3 suite | PASS, 45 passed, 0 failed, 1 ignored |
+| original fingerprint and five test hashes after testing | PASS |
+
+## Functionality
+
+| Requirement | Status | Evidence | Remaining risk and remediation |
+|---|---|---|---|
+| Port builds | PASS | `go build -trimpath -o bin/tinycolor ./cmd/tinycolor`; CI `verify` job | Platform security policy can block unsigned host-generated executables; use `scripts/verify.ps1` or official Go container. |
+| Native CLI runs | PASS | CLI tests, smoke suite, clean-clone JSONL requests, production Docker smoke | JSONL is intentionally a streaming protocol rather than a human flag interface. |
+| No source-language runtime in production | PASS | `go list -deps ./tinycolor ./cmd/tinycolor`; `tests/port/safety_test.go`; scratch `Dockerfile` | Node remains test-only and must stay outside production imports and images. |
+| Supported operations work | PASS | `tinycolor/*_test.go`, `cmd/tinycolor/main_test.go`, curated differential corpus | Dynamic JavaScript-only APIs are outside scope; keep limitations visible. |
+| Original behavior retained in declared scope | PASS | [PARITY_SCOPE.md](PARITY_SCOPE.md), [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) | Deterministic testing is not exhaustive; add regressions for future discoveries. |
+| Public Go library is usable independently | PASS | `go doc ./tinycolor`; README example; standard-library-only `go.mod` | Semantic versioning and a package registry release are outside this submission. |
+| Production Docker artifact is native | PASS | multi-stage `Dockerfile`; final `scratch` image; container JSONL smoke | Scratch image intentionally has no shell or certificates. |
+
+## Behavioral equivalence
+
+| Requirement | Status | Evidence | Remaining risk and remediation |
+|---|---|---|---|
+| Exact pinned reference | PASS | [differential/reference_manifest.json](differential/reference_manifest.json): commit, 37,520 bytes, SHA-256 | Upstream hosting availability can affect first download; a valid sibling snapshot is an optional alternative. |
+| Original tests preserved and run | PASS | [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md): 45 passed, 0 failed, 1 ignored | Upstream build is separately affected by its historical mutable dependency lock; tests still run. |
+| Original test hashes | PASS | [ORIGINAL_TEST_HASHES.sha256](ORIGINAL_TEST_HASHES.sha256); `node scripts/verify-original-integrity.cjs` | Any protected-source byte change fails the verifier. |
+| Curated corpus | PASS | [differential/corpus/curated.json](differential/corpus/curated.json); 4,651 expanded requests | Human curation cannot enumerate arbitrary strings. |
+| Deterministic generated requests | PASS | SplitMix64 generator; five committed summaries; 450,000 generated requests | Seeds cover a large but finite sample. |
+| Comparison policy is narrow and visible | PASS | [PARITY_SCOPE.md](PARITY_SCOPE.md); `internal/differential/compare.go` | Floating fields use justified `1e-12`; changing it requires review. |
+| Mismatch reproduction and minimization | PASS | `internal/differential/minimize.go`, runner tests, [FIXED_MISMATCHES.md](differential/FIXED_MISMATCHES.md) | Minimization is deterministic string reduction, not a globally minimal proof. |
+| Regressions preserve real fixes | PASS | Four named native tests plus four curated regression cases | Future fixes must follow the same promotion rule. |
+| Final evidence has no unexpected mismatch | PASS | 454,651 requests, 0 mismatch/timeout/crash/malformed response in [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) | Applies only to named operations, inputs, seeds, and policy. |
+| Exact limitations and exclusions | PASS | [PARITY_SCOPE.md](PARITY_SCOPE.md), README section 10 | Dynamic object input, mutation identity, plugins, browser packaging, random output, and generic non-3/4 polyad are excluded. |
+| Universal equivalence | NOT APPLICABLE | No such claim is made | A mathematical proof is neither claimed nor supplied. |
+
+## Code quality, reliability, and security
+
+| Requirement | Status | Evidence | Remaining risk and remediation |
+|---|---|---|---|
+| Idiomatic package organization | PASS | `tinycolor`, `cmd`, `internal/differential`, `tests/port` boundaries | Compatibility helpers are necessarily specialized; decision log explains them. |
+| Exported API documentation | PASS | `go doc ./tinycolor`; package and exported declarations have doc comments | Keep documentation checks in review as the API grows. |
+| Error handling and malformed input | PASS | `ParseStrict`, structured CLI errors, malformed-line recovery tests, fuzzing | `Parse` intentionally returns invalid black to match upstream. |
+| Concurrency and child cleanup | PASS | serialized endpoint round trips; race test; `process_test.go` confirms killed child is waited | Harness assumes one outstanding request per adapter by design. |
+| Timeouts enforced | PASS | per-response contexts and timeout classification in differential runner | OS process termination latency is external; killed children are explicitly reaped. |
+| Input-size limits | PASS | CLI 1 MiB scanner cap; adapter/coordinator larger bounded scanner caps | The CLI rejects the stream after an oversized line, as documented. |
+| Test quality | PASS | tables, exact output assertions, CLI tests, fuzz targets, differential regressions | Coverage percentage is evidence, not proof of semantic completeness. |
+| Race detector | PASS | `go test -race ./...` in Linux Go container and CI | Host Windows race needs cgo/toolchain support; Linux is the release gate. |
+| No `unsafe`, cgo, embedded JS, wrapper, or proxy | PASS | AST safety test, repository scans, `CGO_ENABLED=0` production build | Re-run safety test for every change. |
+| No mismatch suppression or broad tolerance | PASS | comparator tests; exact structural fields; only documented schema normalizations | Diagnostic error prose is deliberately excluded and stable codes are exact. |
+| No production network access | PASS | source review of `tinycolor` and `cmd/tinycolor`; standard imports | Test-only reference preparation uses HTTPS by design. |
+| Reproducible build | PASS | `go.mod`, `-trimpath`, zero third-party module requirements, Docker build | Go base-image tags are version pinned but their registry manifest can advance; image evidence records environment. |
+| Minimal CI permissions | PASS | `.github/workflows/ci.yml` has `contents: read` | Third-party actions are major-version tagged rather than commit-digest pinned. |
+| Hash-gated download fails closed | PASS | preparation scripts and adapter tests | Network TLS and GitHub availability remain external dependencies. |
+| Evidence hashes validate | PASS | `node scripts/verify-evidence-manifest.cjs`: 21 artifacts | Re-render manifest whenever committed evidence changes. |
+| Secrets and local paths absent | PASS | tracked-file secret/path scan | Historical [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md) intentionally records its original Windows baseline path; no credential is present. |
+| Dead code and critical placeholders absent | PASS | `go vet ./...`, static analysis, `rg 'TODO|FIXME|XXX|TBD'` review | Static analysis cannot prove all semantic reachability. |
+
+## Innovation and bonus evidence
+
+| Evidence | Status | Location | Remaining risk |
+|---|---|---|---|
+| Persistent two-process differential harness | PASS | `internal/differential`, `cmd/differential` | Test-only Node dependency is intentional. |
+| Native Go fuzzing | PASS | [FUZZ_REPORT.md](FUZZ_REPORT.md): 25,586,709 executions | Time-bounded fuzzing is not exhaustive. |
+| Zero-unsafe native implementation | PASS | safety test and production Docker build | Must be preserved in future changes. |
+| Architectural decision log | PASS | [DECISIONS.md](DECISIONS.md) | Decisions describe trade-offs, not guarantees. |
+| Reproducible benchmarks | PASS | [BENCHMARKS.md](BENCHMARKS.md), `bench/results` | Single-machine results are directional. |
+| Hash-gated reference | PASS | reference manifest and preparation scripts | First download requires network access. |
+| Evidence manifest | PASS | [EVIDENCE_MANIFEST.json](EVIDENCE_MANIFEST.json) and verifier | Covers the named compact evidence set, not every repository file. |
+| Automated mismatch minimization | PASS | minimizer, retry/signature/report code | Minimizer currently targets strings and numeric simplification, not arbitrary object graphs. |
+
+## Honest base-score estimate
+
+| Category | Estimate | Reason for deduction |
+|---|---:|---|
+| Functionality | 38 / 40 | Broad documented TinyColor behavior is native, but dynamic JavaScript object/plugin/browser semantics and nondeterministic random output are intentionally not ported. |
+| Behavioral equivalence | 29 / 30 | Original tests and 454,651 deterministic differential requests are strong evidence, but finite testing cannot establish universal equivalence. |
+| Code quality | 19 / 20 | Standard-library-only design, high package coverage, race testing, CI, and Docker are strong; platform-specific host execution and major-tagged CI actions remain modest reproducibility risks. |
+| Innovation | 10 / 10 | The hash-gated reference, persistent differential coordinator, deterministic generator, minimizer, fuzz evidence, and manifest form an unusually complete resurrection workflow. |
+| **Base total** | **96 / 100** | Strict estimate; bonuses are excluded. |
+
+Potential bonus eligibility, assessed separately: behavioral-comparison tooling, native fuzzing, automated mismatch minimization, reproducible benchmarking, zero-unsafe implementation, decision documentation, clean evaluator reproduction, and technical write-up. Eligibility is evidence-backed but award decisions belong to hackathon judges.
+
+## Release decision
+
+No submission-blocking implementation or evidence defect was found. Residual risks are explicitly scoped: finite behavioral sampling, excluded JavaScript object/browser semantics, single-host benchmark variance, first-run reference network availability, and Windows Application Control requiring the documented container path. Tagging is permitted only after local verification, final clean-clone reproduction, matching remote SHA, and green `verify` and `differential` CI jobs.

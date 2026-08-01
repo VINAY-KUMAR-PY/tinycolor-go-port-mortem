@@ -36,7 +36,7 @@ func compareResponses(reference, target []byte) (*difference, error) {
 	}
 	got, err := decodeResponse(target)
 	if err != nil {
-		return nil, fmt.Errorf("Go response: %w", err)
+		return nil, fmt.Errorf("go response: %w", err)
 	}
 	return compareValue("$", want, got), nil
 }

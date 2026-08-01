@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedUtc": "2026-08-01T13:51:01.886Z",
+  "generatedUtc": "2026-08-01T14:55:16.631Z",
   "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
   "artifacts": [
     {
@@ -74,6 +74,12 @@
       "path": "bench/results/go.json",
       "size": 13198,
       "sha256": "308f73f72ed9c29cbf22523d8ec262bfc0b8e46d778a773d07ebdd2645ad8a85"
+    },
+    {
+      "kind": "benchmark-result",
+      "path": "bench/results/operational.json",
+      "size": 373517,
+      "sha256": "8dcbb4379a9d4c8019ffe0db48b99d24649a9f639b25094ddf74326e5c2880d8"
     },
     {
       "kind": "benchmark-result",

@@ -22,7 +22,7 @@ try {
         # Smart App Control can allow the installed compiler while blocking the
         # temporary test executables that it creates. Probe an actual test
         # binary so that verification selects the documented Docker fallback.
-        $probe = Start-Process -FilePath $go -ArgumentList @('test', './tests/port', '-run', '^$') -Wait -PassThru -WindowStyle Hidden
+        $probe = Start-Process -FilePath $go -ArgumentList @('test', './tinycolor', '-run', '^$', '-count=1') -Wait -PassThru -WindowStyle Hidden
         $useContainer = $probe.ExitCode -ne 0
     } else {
         $useContainer = $true

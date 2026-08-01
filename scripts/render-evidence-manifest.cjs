@@ -9,7 +9,7 @@ const repository = path.resolve(__dirname, '..');
 const output = path.join(repository, 'EVIDENCE_MANIFEST.json');
 const groups = [
   ['differential-summary', path.join(repository, 'differential', 'results'), /^(final-summary|seed-\d+-summary)\.(json|md)$/],
-  ['benchmark-result', path.join(repository, 'bench', 'results'), /^(go|reference|cli-throughput)\.json$/],
+  ['benchmark-result', path.join(repository, 'bench', 'results'), /^(go|reference|cli-throughput|operational)\.json$/],
   ['fuzz-output', path.join(repository, 'fuzz', 'results'), /\.txt$/],
 ];
 const artifacts = [];

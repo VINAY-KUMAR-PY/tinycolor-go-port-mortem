@@ -19,13 +19,15 @@ type processLine struct {
 }
 
 type endpoint struct {
-	name   string
-	cmd    *exec.Cmd
-	stdin  io.WriteCloser
-	lines  chan processLine
-	stderr bytes.Buffer
-	mu     sync.Mutex
-	once   sync.Once
+	name    string
+	cmd     *exec.Cmd
+	stdin   io.WriteCloser
+	lines   chan processLine
+	stderr  bytes.Buffer
+	mu      sync.Mutex
+	once    sync.Once
+	wait    sync.Once
+	waitErr error
 }
 
 func startEndpoint(name, executable string, arguments ...string) (*endpoint, error) {
@@ -88,6 +90,7 @@ func (e *endpoint) kill() error {
 			err = e.cmd.Process.Kill()
 		}
 	})
+	_ = e.waitForExit()
 	return err
 }
 
@@ -96,9 +99,16 @@ func (e *endpoint) close() error {
 	e.once.Do(func() {
 		closeErr = e.stdin.Close()
 	})
-	waitErr := e.cmd.Wait()
+	waitErr := e.waitForExit()
 	if waitErr != nil {
 		return fmt.Errorf("%s exit: %w (stderr: %s)", e.name, waitErr, e.stderr.String())
 	}
 	return closeErr
+}
+
+func (e *endpoint) waitForExit() error {
+	e.wait.Do(func() {
+		e.waitErr = e.cmd.Wait()
+	})
+	return e.waitErr
 }
