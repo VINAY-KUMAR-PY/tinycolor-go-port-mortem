@@ -1,0 +1,6 @@
+track = "F"
+source_language = "JavaScript"
+target_language = "Go"
+source_url = "https://github.com/bgrins/TinyColor"
+kickoff_hash = "b49018c9f2dbca313d80d7a4dad25e26143cfe01"
+original_test_hashes = "ORIGINAL_TEST_HASHES.sha256"
