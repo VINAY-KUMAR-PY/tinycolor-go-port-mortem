@@ -1,16 +1,111 @@
 # Decision Log
 
-No architectural decisions have been recorded yet.
+## 1. Private floating-point channels
 
-## Decision template
+- Status: Accepted
+- Date: 2026-08-01
+- Context: TinyColor performs conversions with fractional RGB values but exposes rounded RGB output.
+- Alternatives considered: store only `uint8` channels; expose mutable float fields; keep private `float64` channels.
+- Decision: `Color` stores private `float64` RGB and alpha channels and exposes typed snapshots.
+- Rationale: this retains conversion precision while preventing callers from bypassing clipping and normalization.
+- Consequences: RGB-facing methods explicitly apply JavaScript-compatible rounding; the type cannot be initialized with a struct literal outside the package.
+- Verification evidence: conversion round-trip, rounding-boundary, formatting, and fuzz tests exercise the representation.
 
-### [Decision title]
+## 2. Value semantics instead of JavaScript mutation
 
-- Status: Proposed | Accepted | Superseded
-- Date: YYYY-MM-DD
-- Context:
-- Options considered:
-- Decision:
-- Rationale:
-- Consequences:
-- Verification evidence:
+- Status: Accepted
+- Date: 2026-08-01
+- Context: upstream modification methods mutate an object, while ordinary Go values are safer when independently reusable.
+- Alternatives considered: pointer-receiver mutation matching JavaScript; immutable interface wrappers; value-returning methods.
+- Decision: transformations return a new `Color`; `Clone` is an explicit value copy.
+- Rationale: this is idiomatic, race-resistant, and avoids surprising aliasing.
+- Consequences: callers assign returned values; format, validity, original input, and alpha are retained where upstream mutation retains them.
+- Verification evidence: value-semantics and repeated-modification tests verify the original remains unchanged.
+
+## 3. Invalid black plus an optional strict parser
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: upstream produces a black object with a false validity flag instead of throwing on malformed color input.
+- Alternatives considered: return only `(Color, error)`; panic; silently return valid black; offer both permissive and strict entry points.
+- Decision: `Parse` returns invalid black, and `ParseStrict` returns the same value plus `ErrInvalidInput`.
+- Rationale: `Parse` preserves pipeline compatibility while `ParseStrict` supports idiomatic validation at trust boundaries.
+- Consequences: callers must inspect `Valid` when invalid input matters; CLI inspection can report invalid values deterministically.
+- Verification evidence: invalid-input tables cover empty, malformed functional, and malformed hex inputs.
+
+## 4. Preserve upstream permissive parsing deliberately
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: TinyColor accepts spaces in place of punctuation and optional parentheses in functional color syntax.
+- Alternatives considered: strict CSS parsing; importing a CSS parser; reproducing the canonical regular-expression grammar.
+- Decision: use small RE2-compatible regular expressions modeled on the canonical matchers, then centralize TinyColor bounding rules.
+- Rationale: this preserves observed compatibility without adding a dependency or broad general-purpose parser.
+- Consequences: some strings rejected by strict modern CSS remain accepted; parser tests must guard both permissive and malformed boundaries.
+- Verification evidence: parsing tests include missing parentheses, space separators, percentages, case, whitespace, and invalid forms.
+
+## 5. JavaScript-compatible rounding is explicit
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: Go's rounding behavior differs from `Math.round`, especially at negative half values used by `brighten`.
+- Alternatives considered: `math.Round`; integer-only conversion; a local compatibility helper.
+- Decision: centralize `Math.round` behavior as `floor(x+0.5)` and use it at observable formatting/channel boundaries.
+- Rationale: localized compatibility is reviewable and prevents accidental platform rounding differences.
+- Consequences: internal computations keep precision; alpha strings use the upstream two-decimal rounded alpha.
+- Verification evidence: 127.49/127.5/127.51, sub-one, brighten, alpha-string, and hex-alpha tests cover boundaries.
+
+## 6. Ordered named-color data preserves alias resolution
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: the upstream inverse name map is insertion ordered, so later aliases such as `cyan`, `magenta`, and `grey` win.
+- Alternatives considered: a map literal with nondeterministic reverse iteration; select arbitrary canonical names; maintain an ordered source table.
+- Decision: build forward and reverse maps from one intentionally ordered slice.
+- Rationale: the slice makes alias behavior deterministic and auditable against canonical source order.
+- Consequences: adding or reordering names can change formatting and requires an explicit test update.
+- Verification evidence: tests assert red, cyan, magenta, grey, transparent, alpha rejection, and table completeness.
+
+## 7. Standard-library-only implementation and safety audit
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: the port must be native Go with no hidden JavaScript runtime, cgo, unsafe shortcut, or unnecessary dependency.
+- Alternatives considered: embed a JavaScript engine; depend on color/parser libraries; implement with Go's standard library.
+- Decision: use only the standard library and add an AST-based import audit for production Go files.
+- Rationale: the algorithms are compact enough to implement directly, improving portability and auditability.
+- Consequences: compatibility code and CSS-name data are maintained locally; `go.mod` has no third-party requirements.
+- Verification evidence: `tests/port` rejects `unsafe`, `C`, and known JavaScript-runtime imports; CI repeats the check through `go test`.
+
+## 8. Native JSON Lines differential boundary
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: later differential testing needs a process adapter that is deterministic, streamable, and independent of JavaScript.
+- Alternatives considered: subcommands and flags; HTTP service; one JSON document; JSON Lines over standard streams.
+- Decision: one request and one response per line, with stable inspection records and structured error records.
+- Rationale: JSONL is easy to drive in bulk, keeps request failures isolated, and avoids service lifecycle complexity.
+- Consequences: stdout is reserved for JSON; fatal stream diagnostics use stderr; lines over 1 MiB are rejected as a fatal scanner error.
+- Verification evidence: CLI tests cover inspect, all operation dispatches, malformed-line recovery, request errors, and scanner failure.
+
+## 9. Narrow output tolerances and exact strings
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: model conversions are floating point, but broad test tolerances could hide visible incompatibilities.
+- Alternatives considered: compare floats exactly; use a large universal epsilon; test internal floats narrowly and observable strings exactly.
+- Decision: exact-match formatted output and rounded channels; use `1e-12` for mathematically stable reference values and at most one channel unit for conversion fuzz round trips.
+- Rationale: tolerances cover floating representation noise without masking visible color changes.
+- Consequences: algorithm changes that shift displayed output fail exact tests; tolerance increases require a documented reason.
+- Verification evidence: conversion tests assert exact strings and hex, while fuzz round trips enforce the one-unit bound.
+
+## 10. Package and CLI remain separate
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: library consumers need a clean API, while differential tooling needs serialization and process I/O.
+- Alternatives considered: put JSON types in the library; expose only a CLI; keep the adapter under `cmd`.
+- Decision: color behavior lives in `tinycolor`; request decoding and stable response schema live in `cmd/tinycolor`.
+- Rationale: the library remains transport-agnostic and the CLI can evolve for differential testing without polluting public color APIs.
+- Consequences: CLI has its own tests and conversion layer; package users do not depend on protocol structs.
+- Verification evidence: package tests and command tests build as separate Go packages.

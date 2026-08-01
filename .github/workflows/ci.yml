@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.x'
+          cache: true
+
+      - name: Check formatting
+        shell: bash
+        run: test -z "$(gofmt -l .)"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      - name: Race test
+        run: go test -race ./...
+
+      - name: Coverage
+        run: go test -coverprofile=coverage.out ./...
+
+      - name: Report coverage
+        run: go tool cover -func=coverage.out
+
+      - name: Build CLI
+        run: go build -trimpath -o bin/tinycolor ./cmd/tinycolor
+
+      - name: Smoke-test CLI
+        shell: bash
+        run: |
+          response="$(printf '%s\n' '{"op":"inspect","input":"#ff000080"}' | ./bin/tinycolor)"
+          printf '%s\n' "$response"
+          grep -F '"valid":true' <<<"$response"
+          grep -F '"hex8":"ff000080"' <<<"$response"
+
+      - name: Audit forbidden imports
+        run: go test ./tests/port -run TestGoSourcesHaveNoUnsafeOrRuntimeEscapeHatches -count=1
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage
+          path: coverage.out
+          if-no-files-found: error

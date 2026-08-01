@@ -1,6 +1,13 @@
-FROM golang:1.26-alpine
+FROM golang:1.26-alpine AS build
 
-WORKDIR /workspace
-COPY . .
+WORKDIR /src
+COPY go.mod ./
+COPY tinycolor ./tinycolor
+COPY cmd ./cmd
+COPY tests ./tests
+RUN CGO_ENABLED=0 go test ./... && \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/tinycolor ./cmd/tinycolor
 
-CMD ["go", "test", "./..."]
+FROM scratch
+COPY --from=build /out/tinycolor /tinycolor
+ENTRYPOINT ["/tinycolor"]
