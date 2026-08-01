@@ -54,7 +54,13 @@ func (c Color) adjustHSL(amount float64, saturation, lightness float64) Color {
 }
 
 func (c Color) withChannels(r, g, b, a float64) Color {
-	return newColor(r, g, b, a, c.valid, c.format, c.original)
+	// TinyColor modifications update channels even when the original parse was
+	// invalid, while retaining the original false validity flag. Construct the
+	// normalized channels as valid first so newColor does not replace them with
+	// black, then restore the source validity evidence.
+	updated := newColor(r, g, b, a, true, c.format, c.original)
+	updated.valid = c.valid
+	return updated
 }
 
 func defaultAmount(amount []float64) float64 {

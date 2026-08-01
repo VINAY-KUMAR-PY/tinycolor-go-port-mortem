@@ -99,3 +99,11 @@ func TestLegacyFilter(t *testing.T) {
 		t.Errorf("Filter = %q", got)
 	}
 }
+
+func TestLegacyFilterGradientType(t *testing.T) {
+	got := Parse("rgba(255, 0, 0, .5)").FilterWithGradientType(true, Parse("blue"))
+	want := "progid:DXImageTransform.Microsoft.gradient(GradientType = 1, startColorstr=#80ff0000,endColorstr=#ff0000ff)"
+	if got != want {
+		t.Fatalf("FilterWithGradientType() = %q, want %q", got, want)
+	}
+}

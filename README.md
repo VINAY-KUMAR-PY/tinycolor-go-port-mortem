@@ -2,48 +2,56 @@
 
 An idiomatic, standard-library-only Go resurrection of [TinyColor](https://github.com/bgrins/TinyColor) for Port Mortem 2026 — Code Resurrection, Track F (JavaScript → Go).
 
-The protected source snapshot is associated with upstream commit `b49018c9f2dbca313d80d7a4dad25e26143cfe01`. Its portable Deno 1.46.3 baseline is 45 passed, 0 failed, and 1 ignored. Provenance, commands, and original test hashes are retained in [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md).
+The behavioral reference is TinyColor commit `b49018c9f2dbca313d80d7a4dad25e26143cfe01`. The permitted `tinycolor.js` is pinned by immutable URL, byte size, and SHA-256 in [differential/reference_manifest.json](differential/reference_manifest.json); both the runner and JavaScript adapter reject any other bytes.
 
 ## Status
 
-Phase 1 implements the native Go package, JSONL CLI, tests, fuzz-safe foundations, container build, and CI. Full JavaScript-versus-Go differential parity validation is deliberately pending a later phase; this repository does not claim complete behavioral parity yet.
+Phase 2 differential parity verification is complete within the documented scope. Five deterministic final runs completed **454,651 requests** with zero mismatches, timeouts, crashes, or malformed responses. The principal run used seed `20260801`, the complete 4,651-case curated expansion, and 250,000 generated requests; four additional seeds contributed 50,000 requests each. This is strong reproducible evidence, not a proof for every possible input.
 
-Implemented behavior includes:
+The protected original Deno suite was re-run under Deno 1.46.3: **45 passed, 0 failed, 1 ignored**. The original 29-file fingerprint and all five original test hashes matched before and after. The upstream full build remains independently blocked by the already-recorded mutable remote dependency/lock integrity failure; neither the original lockfile nor tests were changed.
 
-- 3/4/6/8-digit hex, RGB(A), percentage RGB(A), HSL(A), HSV(A), CSS names, and `transparent`
-- TinyColor-compatible permissive functional separators, input clipping, alpha normalization, detected-format tracking, and invalid-black values
-- RGB, percentage RGB, HSL, HSV, hex, alpha-hex, CSS-name, and detected-format output
-- brightness, WCAG luminance, dark/light classification, equality, and alpha updates
-- lighten, brighten, darken, saturate, desaturate, greyscale, and hue spin
-- mix, complement, analogous, monochromatic, split-complement, triad, tetrad, polyad, readability, and most-readable operations
-- a native JSON Lines adapter for future differential testing
+Evidence and interpretation:
+
+- [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) and machine-readable [differential/results](differential/results)
+- [PARITY_SCOPE.md](PARITY_SCOPE.md) for exact comparison rules and exclusions
+- [differential/FIXED_MISMATCHES.md](differential/FIXED_MISMATCHES.md) for defects genuinely found and fixed
+- [FUZZ_REPORT.md](FUZZ_REPORT.md) for 25,586,709 native fuzz executions across all seven targets
+- [BENCHMARKS.md](BENCHMARKS.md) and [bench/results](bench/results) for informational performance evidence
+- [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md) and [ORIGINAL_TEST_HASHES.sha256](ORIGINAL_TEST_HASHES.sha256) for protected-source evidence
+
+## Implemented behavior
+
+- 3/4/6/8-digit hex, RGB(A), percentage RGB(A), HSL(A), HSV(A), all pinned CSS names/aliases, and `transparent`
+- permissive functional separators, input clipping, alpha normalization, detected-format tracking, and invalid-black values
+- RGB, percentage RGB, HSL, HSV, compressed/uncompressed hex, names, default/explicit strings, brightness, luminance, and dark/light output
+- lighten, brighten, darken, saturate, desaturate, greyscale, spin, repeated transform sequences, and mix
+- readability, `isReadable`, `mostReadable`, complement, analogous, monochromatic, split-complement, triad, tetrad, and Go polyad
+- legacy Microsoft filters, including the constructor-only `gradientType` behavior
+- a persistent native JSON Lines adapter and a deterministic differential runner with classification, reproduction, minimization, compact summaries, and ignored raw mismatch evidence
 
 ## Requirements and commands
 
-Go 1.26 or newer is expected. No Node, Deno, browser, cgo, or JavaScript runtime is required by the Go package or CLI.
+The production Go package and CLI require Go 1.26 or newer and do not embed, import, or execute JavaScript. Differential verification additionally requires Node.js 24 and the pinned reference; the reproducible container combines Go 1.26.5 and Node.js 24.17.0.
 
 ```sh
-make build
-make test
 make verify
+make prepare-reference
+make reference-test
+make differential-smoke
+make verify-all
 ```
 
-Equivalent direct commands are:
+Long-running evidence commands:
 
 ```sh
-go vet ./...
-go test ./...
-go test -race ./...
-go build -trimpath -o bin/tinycolor ./cmd/tinycolor
+make differential-final
+make differential-multiseed
+make fuzz-long
+make benchmark
+make parity-report
 ```
 
-Windows users can run the complete local check with:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1
-```
-
-The script uses the host Go toolchain when it can execute it. If Windows Application Control blocks Go's unsigned internal tools, the script falls back to the official `golang:1.26-alpine` container, runs the same format/vet/test/build checks there, and still cross-compiles `bin/tinycolor.exe`.
+The complete containerized sequence is available as `scripts/reproduce-phase2.sh` and `scripts/reproduce-phase2.ps1`. Windows verification uses Docker automatically when Application Control prevents execution of unsigned Go compiler helpers; security controls do not need to be disabled.
 
 ## Package usage
 
@@ -63,46 +71,51 @@ func main() {
 }
 ```
 
-`Color` has value semantics: transformations return a new value. `Parse` mirrors TinyColor by returning an invalid black color for malformed input; `ParseStrict` additionally returns `ErrInvalidInput` for Go callers that prefer explicit error handling.
+`Color` has value semantics: transformations return a new value. `Parse` mirrors TinyColor by returning an invalid black value for malformed input; `ParseStrict` additionally returns `ErrInvalidInput` for Go callers that prefer explicit validation.
 
 ## Native JSONL CLI
 
-Build and stream one JSON object per input line:
+Build and stream one request per line:
 
 ```sh
 go build -trimpath -o bin/tinycolor ./cmd/tinycolor
-printf '%s\n' '{"op":"inspect","input":"#ff000080"}' | ./bin/tinycolor
+printf '%s\n' '{"op":"inspect","input":"#ff000080","format":"hex8"}' | ./bin/tinycolor
 ```
 
-PowerShell example:
+Supported `op` values are `inspect`, `lighten`, `brighten`, `darken`, `saturate`, `desaturate`, `greyscale`, `spin`, `mix`, `readability`, `isReadable`, `mostReadable`, `filter`, `complement`, `analogous`, `monochromatic`, `splitComplement`, `triad`, `tetrad`, and `polyad`.
 
-```powershell
-'{"op":"mix","input":"red","other":"blue","amount":50}' | .\bin\tinycolor.exe
+Common fields include `input`, `other`, `amount`, `repeat`, `format`, `gradientType`, `level`, `size`, `results`, `slices`, `colors`, and `includeFallbackColors`. Successful color operations return a stable inspection object; palette operations return `{"colors":[...]}`. Request errors return `{"error":{"code":"...","message":"..."}}` without terminating later lines.
+
+## Differential runner
+
+After preparing the reference and building both Go commands:
+
+```sh
+./bin/differential \
+  --seed 20260801 \
+  --cases 250000 \
+  --corpus differential/corpus/curated.json \
+  --results differential/results \
+  --max-mismatches 1 \
+  --timeout 2s \
+  --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js \
+  --target bin/tinycolor \
+  --mode combined \
+  --summary-name final-summary
 ```
 
-Supported `op` values are `inspect`, `lighten`, `brighten`, `darken`, `saturate`, `desaturate`, `greyscale`, `spin`, `mix`, `readability`, `isReadable`, `mostReadable`, `complement`, `analogous`, `monochromatic`, `splitComplement`, `triad`, `tetrad`, and `polyad`.
+The committed corpus expands 149 exported CSS names in three case forms, exhausts all 4,096 three-digit hex values, and adds reviewed parsing, alpha, malformed, formatting, operation, filter, readability, and palette boundaries. Generated requests use a repository-defined SplitMix64 stream so a seed is stable across Go versions and platforms.
 
-Common request fields:
-
-- `input`: primary color string
-- `other`: second color for mix/readability operations
-- `amount`: modification, spin, or mix amount
-- `level` and `size`: WCAG options (`AA`/`AAA`, `small`/`large`)
-- `results` and `slices`: palette controls
-- `colors` and `includeFallbackColors`: most-readable candidates and fallback policy
-
-Successful single-color operations return the same stable inspection object as `inspect`. Palette operations return `{"colors":[...]}`. Readability operations return `readability` or `readable`. Each malformed or unsupported request returns `{"error":{"code":"...","message":"..."}}`; a malformed line does not prevent safe processing of later lines. Standard output contains JSON responses only, and fatal stream diagnostics go to standard error.
-
-## Known differences and validation boundary
+## Intentional API differences
 
 - JavaScript transformations mutate a TinyColor instance; Go transformations return independent values.
-- JavaScript object inputs are represented by typed Go constructors rather than dynamic maps.
-- `ParseStrict` is a Go-specific error-returning convenience in addition to invalid-color semantics.
-- The legacy gradient filter helper supports the ordinary two-color form but not TinyColor's constructor-only `gradientType` option.
-- Differential testing against the canonical JavaScript implementation and long-running fuzz evidence remain Phase 2 work.
+- JavaScript object-input constructors are represented by typed Go constructors rather than dynamic maps.
+- `ParseStrict` is a Go-specific error-returning convenience.
+- The pinned public JavaScript prototype disables generic `polyad`; only its public triad/tetrad equivalents can be differentially compared. Other Go polyad sizes remain a Go extension.
+- Browser/global packaging, plugin hooks, DOM behavior, and object identity are outside the native library contract.
 
 ## Attribution, license, and AI assistance
 
 The original TinyColor project is by Brian Grinstead and contributors and is MIT licensed. This port retains the MIT license in [LICENSE](LICENSE).
 
-OpenAI Codex assisted with source analysis, implementation, tests, and documentation. All generated work is subject to repository review and the reproducible verification commands above; AI assistance is not evidence of behavioral parity.
+OpenAI Codex assisted with source analysis, implementation, tests, differential tooling, and documentation. Reproducible commands and machine-readable evidence—not AI assistance—support the parity claims above.

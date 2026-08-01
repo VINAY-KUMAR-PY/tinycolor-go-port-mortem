@@ -2,6 +2,12 @@
 .github
 bin
 coverage.out
+.cache
+differential/results/raw
+differential/results/tmp
+bench/results/raw
+fuzz/corpus-cache
+node_modules
 *.exe
 *.test
 *.prof

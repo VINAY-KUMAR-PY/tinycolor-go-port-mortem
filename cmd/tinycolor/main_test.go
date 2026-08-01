@@ -51,6 +51,7 @@ func TestExecuteOperations(t *testing.T) {
 		{Op: "readability", Input: "black", Other: "white"},
 		{Op: "isReadable", Input: "black", Other: "white", Level: "AAA", Size: "small"},
 		{Op: "mostReadable", Input: "#123", Colors: []string{"#124", "#125"}, IncludeFallbackColors: true},
+		{Op: "filter", Input: "rgba(255,0,0,.5)", Other: "blue", GradientType: true},
 		{Op: "complement", Input: "red"},
 		{Op: "analogous", Input: "red"},
 		{Op: "monochromatic", Input: "red"},
@@ -68,13 +69,36 @@ func TestExecuteOperations(t *testing.T) {
 	}
 }
 
+func TestExecuteProtocolExtensions(t *testing.T) {
+	repeat := 2
+	response, err := execute(request{Op: "desaturate", Input: "darkmagenta", Amount: floatPointer(50), Repeat: &repeat, Format: "hsl"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	inspected, ok := response.(inspectResponse)
+	if !ok || inspected.RequestedString == nil || *inspected.RequestedString != "hsl(300, 0%, 27%)" {
+		t.Fatalf("extended transform response = %#v", response)
+	}
+	filterResponse, err := execute(request{Op: "filter", Input: "rgba(255,0,0,.5)", Other: "blue", GradientType: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, _ := json.Marshal(filterResponse)
+	if !strings.Contains(string(encoded), "GradientType = 1") {
+		t.Fatalf("gradient filter response = %s", encoded)
+	}
+}
+
 func TestExecuteRequestErrors(t *testing.T) {
-	for _, req := range []request{{}, {Op: "unknown"}, {Op: "mix", Input: "red"}, {Op: "readability", Input: "red"}, {Op: "isReadable", Input: "red"}, {Op: "polyad", Input: "red"}} {
+	zero, tooLarge := 0, 10001
+	for _, req := range []request{{}, {Op: "unknown"}, {Op: "mix", Input: "red"}, {Op: "readability", Input: "red"}, {Op: "isReadable", Input: "red"}, {Op: "polyad", Input: "red"}, {Op: "lighten", Input: "red", Repeat: &zero}, {Op: "lighten", Input: "red", Repeat: &tooLarge}, {Op: "analogous", Input: "red", Results: -1}, {Op: "monochromatic", Input: "red", Results: -1}} {
 		if _, err := execute(req); err == nil {
 			t.Errorf("execute(%#v) returned no error", req)
 		}
 	}
 }
+
+func floatPointer(value float64) *float64 { return &value }
 
 func TestRunScannerFailure(t *testing.T) {
 	var output, diagnostics bytes.Buffer

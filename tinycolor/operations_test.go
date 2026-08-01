@@ -1,6 +1,9 @@
 package tinycolor
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestModifications(t *testing.T) {
 	tests := []struct {
@@ -33,6 +36,13 @@ func TestModifications(t *testing.T) {
 	}
 }
 
+func TestInvalidColorModificationRetainsValidityAndUpdatesChannels(t *testing.T) {
+	color := Parse("not-a-color").Brighten(50)
+	if color.Valid() || color.Hex() != "7f7f7f" {
+		t.Fatalf("invalid Brighten(50) = valid=%v hex=%s, want false/7f7f7f", color.Valid(), color.Hex())
+	}
+}
+
 func TestMix(t *testing.T) {
 	if got := Mix(Parse("red"), Parse("blue")).Hex(); got != "800080" {
 		t.Errorf("50%% mix = %s", got)
@@ -58,6 +68,33 @@ func TestCombinations(t *testing.T) {
 	assertPalette(t, "polyad", mustPolyad(t, red, 5), []string{"ff0000", "ccff00", "00ff66", "0066ff", "cc00ff"})
 	if colors, err := red.Polyad(0); err != ErrInvalidPolyad || colors != nil {
 		t.Errorf("Polyad(0) = %v, %v", colors, err)
+	}
+}
+
+func TestAnalogousPreservesTinyColorObjectPercentageTruncation(t *testing.T) {
+	palette := Parse("hsl(838, -2.07%, 6.91%)").Analogous(12, 12)
+	if got := palette[1].HSL().L; !closeFloat(got, 0.069, 1e-15) {
+		t.Fatalf("analogous lightness = %.17g, want 0.069", got)
+	}
+}
+
+func TestJavaScriptRoundingImmediatelyBelowHalf(t *testing.T) {
+	value := math.Nextafter(0.5, 0)
+	if got := jsRound(value); got != 0 {
+		t.Fatalf("jsRound(nextafter(0.5, 0)) = %v, want 0", got)
+	}
+}
+
+func TestRepeatedDesaturatePreservesTinyExponentResidue(t *testing.T) {
+	color := Parse("darkmagenta").Desaturate(50).Desaturate(50)
+	if got := color.HSL(); got.H != 300 || !closeFloat(got.S, 0.0001, 1e-15) {
+		t.Fatalf("repeated desaturate HSL = %#v, want hue 300 saturation 0.0001", got)
+	}
+}
+
+func TestJavaScriptParseIntNumberExponentNotation(t *testing.T) {
+	if got := jsParseIntNumber(1.1102230246251565e-12); got != 1 {
+		t.Fatalf("jsParseIntNumber(tiny exponent) = %v, want 1", got)
 	}
 }
 

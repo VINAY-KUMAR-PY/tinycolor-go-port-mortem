@@ -50,8 +50,8 @@
 - Date: 2026-08-01
 - Context: Go's rounding behavior differs from `Math.round`, especially at negative half values used by `brighten`.
 - Alternatives considered: `math.Round`; integer-only conversion; a local compatibility helper.
-- Decision: centralize `Math.round` behavior as `floor(x+0.5)` and use it at observable formatting/channel boundaries.
-- Rationale: localized compatibility is reviewable and prevents accidental platform rounding differences.
+- Decision: centralize `Math.round` behavior as an explicit fractional comparison and use it at observable formatting/channel boundaries.
+- Rationale: localized compatibility is reviewable and avoids the extra floating-point rounding introduced by evaluating `floor(x+0.5)` immediately below a half.
 - Consequences: internal computations keep precision; alpha strings use the upstream two-decimal rounded alpha.
 - Verification evidence: 127.49/127.5/127.51, sub-one, brighten, alpha-string, and hex-alpha tests cover boundaries.
 
@@ -109,3 +109,25 @@
 - Rationale: the library remains transport-agnostic and the CLI can evolve for differential testing without polluting public color APIs.
 - Consequences: CLI has its own tests and conversion layer; package users do not depend on protocol structs.
 - Verification evidence: package tests and command tests build as separate Go packages.
+
+## 11. Commit-pinned, hash-gated JavaScript reference
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: differential evidence is invalid if a mutable default branch, unverified download, or modified local distribution can be executed as the authority.
+- Alternatives considered: npm latest; repository default branch; protected sibling snapshot without verification; commit-pinned source with size and SHA-256 gates.
+- Decision: record the upstream repository, commit, immutable raw URL, byte size, SHA-256, and license in `differential/reference_manifest.json`; verify before caching, before runner startup, and again before the adapter loads it.
+- Rationale: the executable reference is independently reproducible and any byte-level drift fails closed.
+- Consequences: CI needs Node.js and network access only to obtain the exact commit when the protected sibling snapshot is absent; cached reference files remain ignored.
+- Verification evidence: preparation scripts, adapter self-tests, manifest validation, and final summaries record commit and digest.
+
+## 12. Deterministic differential corpus and narrow comparison contract
+
+- Status: Accepted
+- Date: 2026-08-01
+- Context: random-only testing is difficult to reproduce, while broad normalization or tolerances can hide visible incompatibilities.
+- Alternatives considered: property tests without a reference; ad hoc random values; checked-in giant generated corpora; reviewed expansions plus a stable generator.
+- Decision: combine a human-reviewed corpus configuration (including complete CSS-name and hex3 expansions) with a repository-defined SplitMix64 generator. Compare strings, validity, formats, errors, lengths, and ordering exactly; compare finite floats at `1e-12` absolute/relative tolerance.
+- Rationale: every request is reproducible from evidence, the committed corpus stays reviewable, and observable differences cannot be normalized away.
+- Consequences: error message prose and two schema-only false-value representations are excluded as documented; mismatches receive stable signatures, three probes, minimization, and promotion to regression cases after a real fix.
+- Verification evidence: 454,651 final requests across five seeds completed with zero remaining mismatches; fixed mismatches are retained in `differential/FIXED_MISMATCHES.md` and curated regression cases.

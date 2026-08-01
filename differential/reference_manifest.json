@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/bgrins/TinyColor",
+  "commit": "b49018c9f2dbca313d80d7a4dad25e26143cfe01",
+  "path": "tinycolor.js",
+  "rawUrl": "https://raw.githubusercontent.com/bgrins/TinyColor/b49018c9f2dbca313d80d7a4dad25e26143cfe01/tinycolor.js",
+  "sha256": "26f14ff1a19408d33c6c44f5f9d6d866ed335ddf6b0ef49d6ff41d485462fb0f",
+  "size": 37520,
+  "license": "MIT",
+  "localSnapshot": "../original-tinycolor/tinycolor.js"
+}

@@ -1,6 +1,9 @@
 package tinycolor
 
-import "math"
+import (
+	"math"
+	"strconv"
+)
 
 // Format identifies the input representation detected by Parse or selected by
 // a constructor.
@@ -264,8 +267,16 @@ func clamp(value, minValue, maxValue float64) float64 {
 	return math.Min(maxValue, math.Max(minValue, value))
 }
 
-// JavaScript Math.round is floor(x+0.5), including for negative numbers.
-func jsRound(value float64) float64 { return math.Floor(value + 0.5) }
+// jsRound follows JavaScript Math.round's comparison semantics. Writing this
+// as floor(x+0.5) is not equivalent for the representable float immediately
+// below a half because the addition itself can round up to the integer.
+func jsRound(value float64) float64 {
+	lower := math.Floor(value)
+	if value-lower < 0.5 {
+		return lower
+	}
+	return lower + 1
+}
 
 func boundNumber(value, maxValue float64) float64 {
 	value = clamp(value, 0, maxValue)
@@ -290,8 +301,41 @@ func ratioRGBChannel(value float64) float64 {
 func modelFraction(value float64) float64 {
 	if value <= 1 {
 		// TinyColor converts object-model ratios to percentage strings, then
-		// truncates those percentages to two decimal places in bound01.
-		return math.Trunc(clamp(value, 0, 1)*10000) / 10000
+		// truncates those percentages to two decimal places in bound01. Preserve
+		// the two JavaScript multiplications and intervening Number-to-string
+		// conversion: combining them into value*10000 changes edge rounding.
+		percentage := clamp(value, 0, 1) * 100
+		text := strconv.FormatFloat(percentage, 'g', -1, 64)
+		percentage, _ = strconv.ParseFloat(text, 64)
+		truncatedPercentage := jsParseIntNumber(percentage*100) / 100
+		if math.Abs(truncatedPercentage-100) < 0.000001 {
+			return 1
+		}
+		return math.Mod(truncatedPercentage, 100) / 100
 	}
 	return clamp(value, 0, 100) / 100
+}
+
+// jsParseIntNumber emulates parseInt(number, 10), including the surprising
+// exponent-notation behavior used by TinyColor's bound01. For example,
+// parseInt(1.1e-12, 10) is 1 because JavaScript first converts the number to
+// "1.1e-12" and consumes the leading decimal digit.
+func jsParseIntNumber(value float64) float64 {
+	text := strconv.FormatFloat(value, 'g', -1, 64)
+	end := 0
+	if len(text) > 0 && (text[0] == '+' || text[0] == '-') {
+		end++
+	}
+	startDigits := end
+	for end < len(text) && text[end] >= '0' && text[end] <= '9' {
+		end++
+	}
+	if end == startDigits {
+		return 0
+	}
+	parsed, err := strconv.ParseFloat(text[:end], 64)
+	if err != nil {
+		return 0
+	}
+	return parsed
 }

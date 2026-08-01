@@ -19,33 +19,58 @@ type request struct {
 	Input                 string   `json:"input"`
 	Other                 string   `json:"other,omitempty"`
 	Amount                *float64 `json:"amount,omitempty"`
+	Format                string   `json:"format,omitempty"`
 	Level                 string   `json:"level,omitempty"`
 	Size                  string   `json:"size,omitempty"`
 	IncludeFallbackColors bool     `json:"includeFallbackColors,omitempty"`
+	GradientType          bool     `json:"gradientType,omitempty"`
 	Results               int      `json:"results,omitempty"`
 	Slices                int      `json:"slices,omitempty"`
+	Repeat                *int     `json:"repeat,omitempty"`
 	Colors                []string `json:"colors,omitempty"`
+}
+
+type formatStrings struct {
+	RGB  string `json:"rgb"`
+	PRGB string `json:"prgb"`
+	Hex  string `json:"hex"`
+	Hex3 string `json:"hex3"`
+	Hex4 string `json:"hex4"`
+	Hex6 string `json:"hex6"`
+	Hex8 string `json:"hex8"`
+	Name string `json:"name"`
+	HSL  string `json:"hsl"`
+	HSV  string `json:"hsv"`
 }
 
 type inspectResponse struct {
 	Valid            bool                    `json:"valid"`
 	Format           tinycolor.Format        `json:"format"`
+	Alpha            float64                 `json:"alpha"`
 	RGB              tinycolor.RGB           `json:"rgb"`
 	PercentageRGB    tinycolor.PercentageRGB `json:"percentageRgb"`
 	HSL              tinycolor.HSL           `json:"hsl"`
 	HSV              tinycolor.HSV           `json:"hsv"`
 	Hex              string                  `json:"hex"`
+	Hex3             string                  `json:"hex3"`
+	Hex4             string                  `json:"hex4"`
 	Hex8             string                  `json:"hex8"`
 	HexString        string                  `json:"hexString"`
+	Hex3String       string                  `json:"hex3String"`
+	Hex4String       string                  `json:"hex4String"`
 	Hex8String       string                  `json:"hex8String"`
 	RGBString        string                  `json:"rgbString"`
 	PercentageString string                  `json:"percentageRgbString"`
 	HSLString        string                  `json:"hslString"`
 	HSVString        string                  `json:"hsvString"`
 	Name             *string                 `json:"name"`
+	String           string                  `json:"string"`
+	Formats          formatStrings           `json:"formats"`
+	RequestedString  *string                 `json:"requestedString,omitempty"`
 	Brightness       float64                 `json:"brightness"`
 	Luminance        float64                 `json:"luminance"`
 	Dark             bool                    `json:"dark"`
+	Light            bool                    `json:"light"`
 }
 
 type errorDetail struct {
@@ -103,34 +128,48 @@ func execute(req request) (any, error) {
 		return nil, errors.New("op is required")
 	}
 	color := tinycolor.Parse(req.Input)
+	repeat := 1
+	if req.Repeat != nil {
+		if *req.Repeat < 1 || *req.Repeat > 10000 {
+			return nil, errors.New("repeat must be between 1 and 10000")
+		}
+		repeat = *req.Repeat
+	}
 	amount := func(defaultValue float64) float64 {
 		if req.Amount == nil {
 			return defaultValue
 		}
 		return *req.Amount
 	}
+	modify := func(operation func(tinycolor.Color) tinycolor.Color) inspectResponse {
+		for range repeat {
+			color = operation(color)
+		}
+		return inspect(color, req.Format)
+	}
 	switch req.Op {
 	case "inspect":
-		return inspect(color), nil
+		return inspect(color, req.Format), nil
 	case "lighten":
-		return inspect(color.Lighten(amount(10))), nil
+		return modify(func(c tinycolor.Color) tinycolor.Color { return c.Lighten(amount(10)) }), nil
 	case "brighten":
-		return inspect(color.Brighten(amount(10))), nil
+		return modify(func(c tinycolor.Color) tinycolor.Color { return c.Brighten(amount(10)) }), nil
 	case "darken":
-		return inspect(color.Darken(amount(10))), nil
+		return modify(func(c tinycolor.Color) tinycolor.Color { return c.Darken(amount(10)) }), nil
 	case "saturate":
-		return inspect(color.Saturate(amount(10))), nil
+		return modify(func(c tinycolor.Color) tinycolor.Color { return c.Saturate(amount(10)) }), nil
 	case "desaturate":
-		return inspect(color.Desaturate(amount(10))), nil
+		return modify(func(c tinycolor.Color) tinycolor.Color { return c.Desaturate(amount(10)) }), nil
 	case "greyscale":
-		return inspect(color.Greyscale()), nil
+		return modify(func(c tinycolor.Color) tinycolor.Color { return c.Greyscale() }), nil
 	case "spin":
-		return inspect(color.Spin(amount(0))), nil
+		return modify(func(c tinycolor.Color) tinycolor.Color { return c.Spin(amount(0)) }), nil
 	case "mix":
 		if req.Other == "" {
 			return nil, errors.New("other is required for mix")
 		}
-		return inspect(tinycolor.Mix(color, tinycolor.Parse(req.Other), amount(50))), nil
+		other := tinycolor.Parse(req.Other)
+		return modify(func(c tinycolor.Color) tinycolor.Color { return tinycolor.Mix(c, other, amount(50)) }), nil
 	case "readability":
 		if req.Other == "" {
 			return nil, errors.New("other is required for readability")
@@ -155,12 +194,26 @@ func execute(req request) (any, error) {
 			ReadabilityOptions:    tinycolor.ReadabilityOptions{Level: req.Level, Size: req.Size},
 			IncludeFallbackColors: req.IncludeFallbackColors,
 		}
-		return inspect(tinycolor.MostReadable(color, candidates, options)), nil
+		return inspect(tinycolor.MostReadable(color, candidates, options), req.Format), nil
+	case "filter":
+		var second []tinycolor.Color
+		if req.Other != "" {
+			second = append(second, tinycolor.Parse(req.Other))
+		}
+		return struct {
+			Filter string `json:"filter"`
+		}{color.FilterWithGradientType(req.GradientType, second...)}, nil
 	case "complement":
-		return inspect(color.Complement()), nil
+		return inspect(color.Complement(), req.Format), nil
 	case "analogous":
+		if req.Results < 0 || req.Slices < 0 {
+			return nil, errors.New("results and slices cannot be negative")
+		}
 		return inspectColors(color.Analogous(req.Results, req.Slices)), nil
 	case "monochromatic":
+		if req.Results < 0 {
+			return nil, errors.New("results cannot be negative")
+		}
 		return inspectColors(color.Monochromatic(req.Results)), nil
 	case "splitComplement":
 		return inspectColors(color.SplitComplement()), nil
@@ -179,37 +232,62 @@ func execute(req request) (any, error) {
 	}
 }
 
-func inspect(color tinycolor.Color) inspectResponse {
+func inspect(color tinycolor.Color, requestedFormat string) inspectResponse {
 	var name *string
 	if value, ok := color.Name(); ok {
 		name = &value
 	}
+	var requested *string
+	if requestedFormat != "" {
+		value := color.StringAs(tinycolor.Format(requestedFormat))
+		requested = &value
+	}
 	return inspectResponse{
 		Valid:            color.Valid(),
 		Format:           color.Format(),
+		Alpha:            color.Alpha(),
 		RGB:              color.RGB(),
 		PercentageRGB:    color.PercentageRGB(),
 		HSL:              color.HSL(),
 		HSV:              color.HSV(),
 		Hex:              color.Hex(),
+		Hex3:             color.Hex3(),
+		Hex4:             color.Hex4(),
 		Hex8:             color.Hex8(),
 		HexString:        color.HexString(),
+		Hex3String:       color.Hex3String(),
+		Hex4String:       color.Hex4String(),
 		Hex8String:       color.Hex8String(),
 		RGBString:        color.RGBString(),
 		PercentageString: color.PercentageRGBString(),
 		HSLString:        color.HSLString(),
 		HSVString:        color.HSVString(),
 		Name:             name,
-		Brightness:       color.Brightness(),
-		Luminance:        color.Luminance(),
-		Dark:             color.IsDark(),
+		String:           color.String(),
+		Formats: formatStrings{
+			RGB:  color.StringAs(tinycolor.FormatRGB),
+			PRGB: color.StringAs(tinycolor.FormatPRGB),
+			Hex:  color.StringAs(tinycolor.FormatHex),
+			Hex3: color.StringAs(tinycolor.FormatHex3),
+			Hex4: color.StringAs(tinycolor.FormatHex4),
+			Hex6: color.StringAs(tinycolor.FormatHex6),
+			Hex8: color.StringAs(tinycolor.FormatHex8),
+			Name: color.StringAs(tinycolor.FormatName),
+			HSL:  color.StringAs(tinycolor.FormatHSL),
+			HSV:  color.StringAs(tinycolor.FormatHSV),
+		},
+		RequestedString: requested,
+		Brightness:      color.Brightness(),
+		Luminance:       color.Luminance(),
+		Dark:            color.IsDark(),
+		Light:           color.IsLight(),
 	}
 }
 
 func inspectColors(colors []tinycolor.Color) any {
 	inspected := make([]inspectResponse, len(colors))
 	for i, color := range colors {
-		inspected[i] = inspect(color)
+		inspected[i] = inspect(color, "")
 	}
 	return struct {
 		Colors []inspectResponse `json:"colors"`

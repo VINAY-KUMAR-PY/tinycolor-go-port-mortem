@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 1,
+  "generatedUtc": "2026-08-01T13:47:34.576Z",
+  "runtime": "go version go1.26.5 linux/amd64",
+  "platform": "linux/x64",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "rawEvidence": {
+    "localPath": "bench/results/raw/go-bench.txt",
+    "committed": false,
+    "size": 5571,
+    "sha256": "dc43e9dc4d2c29fce62a459b630e6bdf4332d98dc95ba2bc756784300db6b9bb"
+  },
+  "results": [
+    {
+      "name": "Analogous",
+      "samples": [
+        {
+          "name": "Analogous",
+          "iterations": 408662,
+          "nsPerOp": 2884,
+          "bytesPerOp": 1280,
+          "allocsPerOp": 6
+        },
+        {
+          "name": "Analogous",
+          "iterations": 430896,
+          "nsPerOp": 2902,
+          "bytesPerOp": 1280,
+          "allocsPerOp": 6
+        },
+        {
+          "name": "Analogous",
+          "iterations": 427843,
+          "nsPerOp": 2902,
+          "bytesPerOp": 1280,
+          "allocsPerOp": 6
+        },
+        {
+          "name": "Analogous",
+          "iterations": 403345,
+          "nsPerOp": 2900,
+          "bytesPerOp": 1280,
+          "allocsPerOp": 6
+        },
+        {
+          "name": "Analogous",
+          "iterations": 386970,
+          "nsPerOp": 2903,
+          "bytesPerOp": 1280,
+          "allocsPerOp": 6
+        }
+      ],
+      "medianNsPerOp": 2902,
+      "minNsPerOp": 2884,
+      "maxNsPerOp": 2903,
+      "meanNsPerOp": 2898.2,
+      "standardDeviationNsPerOp": 7.166589146867567
+    },
+    {
+      "name": "HexString",
+      "samples": [
+        {
+          "name": "HexString",
+          "iterations": 6076579,
+          "nsPerOp": 189,
+          "bytesPerOp": 24,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "HexString",
+          "iterations": 6361248,
+          "nsPerOp": 192.8,
+          "bytesPerOp": 24,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "HexString",
+          "iterations": 6218047,
+          "nsPerOp": 193.4,
+          "bytesPerOp": 24,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "HexString",
+          "iterations": 6115852,
+          "nsPerOp": 191.7,
+          "bytesPerOp": 24,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "HexString",
+          "iterations": 6280318,
+          "nsPerOp": 194.4,
+          "bytesPerOp": 24,
+          "allocsPerOp": 2
+        }
+      ],
+      "medianNsPerOp": 192.8,
+      "minNsPerOp": 189,
+      "maxNsPerOp": 194.4,
+      "meanNsPerOp": 192.26000000000002,
+      "standardDeviationNsPerOp": 1.8499729727755518
+    },
+    {
+      "name": "Lighten",
+      "samples": [
+        {
+          "name": "Lighten",
+          "iterations": 1514766,
+          "nsPerOp": 808.2,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "Lighten",
+          "iterations": 1523130,
+          "nsPerOp": 789.1,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "Lighten",
+          "iterations": 1499893,
+          "nsPerOp": 798.8,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "Lighten",
+          "iterations": 1510338,
+          "nsPerOp": 797.5,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "Lighten",
+          "iterations": 1522951,
+          "nsPerOp": 796.1,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        }
+      ],
+      "medianNsPerOp": 797.5,
+      "minNsPerOp": 789.1,
+      "maxNsPerOp": 808.2,
+      "meanNsPerOp": 797.94,
+      "standardDeviationNsPerOp": 6.127511729894939
+    },
+    {
+      "name": "Mix",
+      "samples": [
+        {
+          "name": "Mix",
+          "iterations": 921063,
+          "nsPerOp": 1321,
+          "bytesPerOp": 289,
+          "allocsPerOp": 4
+        },
+        {
+          "name": "Mix",
+          "iterations": 893665,
+          "nsPerOp": 1321,
+          "bytesPerOp": 290,
+          "allocsPerOp": 4
+        },
+        {
+          "name": "Mix",
+          "iterations": 874851,
+          "nsPerOp": 1304,
+          "bytesPerOp": 290,
+          "allocsPerOp": 4
+        },
+        {
+          "name": "Mix",
+          "iterations": 945765,
+          "nsPerOp": 1320,
+          "bytesPerOp": 290,
+          "allocsPerOp": 4
+        },
+        {
+          "name": "Mix",
+          "iterations": 955522,
+          "nsPerOp": 1299,
+          "bytesPerOp": 290,
+          "allocsPerOp": 4
+        }
+      ],
+      "medianNsPerOp": 1320,
+      "minNsPerOp": 1299,
+      "maxNsPerOp": 1321,
+      "meanNsPerOp": 1313,
+      "standardDeviationNsPerOp": 9.528903399657276
+    },
+    {
+      "name": "ParseHex",
+      "samples": [
+        {
+          "name": "ParseHex",
+          "iterations": 2966871,
+          "nsPerOp": 401.7,
+          "bytesPerOp": 161,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseHex",
+          "iterations": 2989669,
+          "nsPerOp": 401.8,
+          "bytesPerOp": 161,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseHex",
+          "iterations": 2937444,
+          "nsPerOp": 406.7,
+          "bytesPerOp": 161,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseHex",
+          "iterations": 2968730,
+          "nsPerOp": 412.7,
+          "bytesPerOp": 161,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseHex",
+          "iterations": 3007878,
+          "nsPerOp": 403,
+          "bytesPerOp": 161,
+          "allocsPerOp": 2
+        }
+      ],
+      "medianNsPerOp": 403,
+      "minNsPerOp": 401.7,
+      "maxNsPerOp": 412.7,
+      "meanNsPerOp": 405.18,
+      "standardDeviationNsPerOp": 4.174877243704294
+    },
+    {
+      "name": "ParseHSL",
+      "samples": [
+        {
+          "name": "ParseHSL",
+          "iterations": 1000000,
+          "nsPerOp": 1184,
+          "bytesPerOp": 161,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseHSL",
+          "iterations": 1000000,
+          "nsPerOp": 1178,
+          "bytesPerOp": 160,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseHSL",
+          "iterations": 1000000,
+          "nsPerOp": 1192,
+          "bytesPerOp": 160,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseHSL",
+          "iterations": 1000000,
+          "nsPerOp": 1186,
+          "bytesPerOp": 160,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseHSL",
+          "iterations": 1000000,
+          "nsPerOp": 1174,
+          "bytesPerOp": 161,
+          "allocsPerOp": 2
+        }
+      ],
+      "medianNsPerOp": 1184,
+      "minNsPerOp": 1174,
+      "maxNsPerOp": 1192,
+      "meanNsPerOp": 1182.8,
+      "standardDeviationNsPerOp": 6.273754856543249
+    },
+    {
+      "name": "ParseName",
+      "samples": [
+        {
+          "name": "ParseName",
+          "iterations": 4815456,
+          "nsPerOp": 251.7,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseName",
+          "iterations": 4797730,
+          "nsPerOp": 252.7,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseName",
+          "iterations": 4743986,
+          "nsPerOp": 254.5,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseName",
+          "iterations": 4809789,
+          "nsPerOp": 249.2,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseName",
+          "iterations": 4810000,
+          "nsPerOp": 251.9,
+          "bytesPerOp": 128,
+          "allocsPerOp": 2
+        }
+      ],
+      "medianNsPerOp": 251.9,
+      "minNsPerOp": 249.2,
+      "maxNsPerOp": 254.5,
+      "meanNsPerOp": 252,
+      "standardDeviationNsPerOp": 1.7134759992483146
+    },
+    {
+      "name": "ParseRGB",
+      "samples": [
+        {
+          "name": "ParseRGB",
+          "iterations": 1311283,
+          "nsPerOp": 914.1,
+          "bytesPerOp": 160,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseRGB",
+          "iterations": 1302294,
+          "nsPerOp": 919.9,
+          "bytesPerOp": 160,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseRGB",
+          "iterations": 1258578,
+          "nsPerOp": 943.4,
+          "bytesPerOp": 160,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseRGB",
+          "iterations": 1294869,
+          "nsPerOp": 938.5,
+          "bytesPerOp": 160,
+          "allocsPerOp": 2
+        },
+        {
+          "name": "ParseRGB",
+          "iterations": 1296816,
+          "nsPerOp": 928.2,
+          "bytesPerOp": 160,
+          "allocsPerOp": 2
+        }
+      ],
+      "medianNsPerOp": 928.2,
+      "minNsPerOp": 914.1,
+      "maxNsPerOp": 943.4,
+      "meanNsPerOp": 928.82,
+      "standardDeviationNsPerOp": 10.980965349184915
+    },
+    {
+      "name": "Readability",
+      "samples": [
+        {
+          "name": "Readability",
+          "iterations": 1502948,
+          "nsPerOp": 795.7,
+          "bytesPerOp": 256,
+          "allocsPerOp": 4
+        },
+        {
+          "name": "Readability",
+          "iterations": 1508922,
+          "nsPerOp": 796.1,
+          "bytesPerOp": 256,
+          "allocsPerOp": 4
+        },
+        {
+          "name": "Readability",
+          "iterations": 1516442,
+          "nsPerOp": 788.7,
+          "bytesPerOp": 256,
+          "allocsPerOp": 4
+        },
+        {
+          "name": "Readability",
+          "iterations": 1480315,
+          "nsPerOp": 813.8,
+          "bytesPerOp": 256,
+          "allocsPerOp": 4
+        },
+        {
+          "name": "Readability",
+          "iterations": 1517281,
+          "nsPerOp": 792.4,
+          "bytesPerOp": 256,
+          "allocsPerOp": 4
+        }
+      ],
+      "medianNsPerOp": 795.7,
+      "minNsPerOp": 788.7,
+      "maxNsPerOp": 813.8,
+      "meanNsPerOp": 797.34,
+      "standardDeviationNsPerOp": 8.651150212543968
+    },
+    {
+      "name": "ToHSL",
+      "samples": [
+        {
+          "name": "ToHSL",
+          "iterations": 35729847,
+          "nsPerOp": 33.83,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToHSL",
+          "iterations": 35556982,
+          "nsPerOp": 34.14,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToHSL",
+          "iterations": 34848271,
+          "nsPerOp": 33.96,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToHSL",
+          "iterations": 36089311,
+          "nsPerOp": 34.33,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToHSL",
+          "iterations": 34730164,
+          "nsPerOp": 34.13,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        }
+      ],
+      "medianNsPerOp": 34.13,
+      "minNsPerOp": 33.83,
+      "maxNsPerOp": 34.33,
+      "meanNsPerOp": 34.077999999999996,
+      "standardDeviationNsPerOp": 0.17057549648176326
+    },
+    {
+      "name": "ToHSV",
+      "samples": [
+        {
+          "name": "ToHSV",
+          "iterations": 33851311,
+          "nsPerOp": 35.09,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToHSV",
+          "iterations": 33022213,
+          "nsPerOp": 34.47,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToHSV",
+          "iterations": 33160910,
+          "nsPerOp": 34.29,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToHSV",
+          "iterations": 35042124,
+          "nsPerOp": 35.28,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToHSV",
+          "iterations": 34726400,
+          "nsPerOp": 34.61,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        }
+      ],
+      "medianNsPerOp": 34.61,
+      "minNsPerOp": 34.29,
+      "maxNsPerOp": 35.28,
+      "meanNsPerOp": 34.748000000000005,
+      "standardDeviationNsPerOp": 0.37578717380985877
+    },
+    {
+      "name": "ToRGB",
+      "samples": [
+        {
+          "name": "ToRGB",
+          "iterations": 467414670,
+          "nsPerOp": 2.623,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToRGB",
+          "iterations": 457405120,
+          "nsPerOp": 2.628,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToRGB",
+          "iterations": 456187124,
+          "nsPerOp": 2.616,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToRGB",
+          "iterations": 457656834,
+          "nsPerOp": 2.627,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        },
+        {
+          "name": "ToRGB",
+          "iterations": 460118901,
+          "nsPerOp": 2.595,
+          "bytesPerOp": 0,
+          "allocsPerOp": 0
+        }
+      ],
+      "medianNsPerOp": 2.623,
+      "minNsPerOp": 2.595,
+      "maxNsPerOp": 2.628,
+      "meanNsPerOp": 2.6178,
+      "standardDeviationNsPerOp": 0.012155657119218123
+    }
+  ]
+}

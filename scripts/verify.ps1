@@ -19,7 +19,10 @@ try {
         $go = $goCommand.Source
         if (-not $go) { $go = $goCommand.FullName }
         $gofmt = Join-Path (Split-Path -Parent $go) 'gofmt.exe'
-        $probe = Start-Process -FilePath $go -ArgumentList @('tool', 'compile', '-V=full') -Wait -PassThru -WindowStyle Hidden
+        # Smart App Control can allow the installed compiler while blocking the
+        # temporary test executables that it creates. Probe an actual test
+        # binary so that verification selects the documented Docker fallback.
+        $probe = Start-Process -FilePath $go -ArgumentList @('test', './tests/port', '-run', '^$') -Wait -PassThru -WindowStyle Hidden
         $useContainer = $probe.ExitCode -ne 0
     } else {
         $useContainer = $true

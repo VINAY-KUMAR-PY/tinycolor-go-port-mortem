@@ -132,12 +132,22 @@ func (c Color) StringAs(format Format) string {
 
 // Filter returns TinyColor's legacy Microsoft gradient filter representation.
 func (c Color) Filter(second ...Color) string {
+	return c.FilterWithGradientType(false, second...)
+}
+
+// FilterWithGradientType returns TinyColor's legacy Microsoft gradient filter
+// representation and optionally includes the historical GradientType=1 flag.
+func (c Color) FilterWithGradientType(gradientType bool, second ...Color) string {
 	first := argbHex(c)
 	last := first
 	if len(second) > 0 {
 		last = argbHex(second[0])
 	}
-	return "progid:DXImageTransform.Microsoft.gradient(startColorstr=#" + first + ",endColorstr=#" + last + ")"
+	prefix := ""
+	if gradientType {
+		prefix = "GradientType = 1, "
+	}
+	return "progid:DXImageTransform.Microsoft.gradient(" + prefix + "startColorstr=#" + first + ",endColorstr=#" + last + ")"
 }
 
 func rgbHex(c Color, compress bool) string {

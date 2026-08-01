@@ -7,6 +7,12 @@
 # Coverage and profiling artifacts
 /coverage/
 *.prof
+/.cache/
+/differential/results/raw/
+/differential/results/tmp/
+/bench/results/raw/
+/fuzz/corpus-cache/
+/node_modules/
 
 # Editor and operating-system files
 .idea/

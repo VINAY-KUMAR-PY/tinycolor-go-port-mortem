@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "generatedUtc": "2026-08-01T13:47:39.828Z",
+  "runtime": "v24.17.0",
+  "platform": "linux/x64",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "reference": {
+    "commit": "b49018c9f2dbca313d80d7a4dad25e26143cfe01",
+    "sha256": "26f14ff1a19408d33c6c44f5f9d6d866ed335ddf6b0ef49d6ff41d485462fb0f"
+  },
+  "results": [
+    {
+      "name": "ParseHex",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        626.34765,
+        555.69207,
+        564.16058,
+        550.36231,
+        530.14178
+      ],
+      "medianNsPerOp": 555.69207,
+      "minNsPerOp": 530.14178,
+      "maxNsPerOp": 626.34765,
+      "meanNsPerOp": 565.340878,
+      "standardDeviationNsPerOp": 32.495085254216164
+    },
+    {
+      "name": "ParseRGB",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        713.36654,
+        658.77791,
+        647.14419,
+        670.69555,
+        615.72144
+      ],
+      "medianNsPerOp": 658.77791,
+      "minNsPerOp": 615.72144,
+      "maxNsPerOp": 713.36654,
+      "meanNsPerOp": 661.1411260000001,
+      "standardDeviationNsPerOp": 31.88487970506559
+    },
+    {
+      "name": "ParseHSL",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        1177.35418,
+        1050.47427,
+        1069.68601,
+        1079.14328,
+        1070.50217
+      ],
+      "medianNsPerOp": 1070.50217,
+      "minNsPerOp": 1050.47427,
+      "maxNsPerOp": 1177.35418,
+      "meanNsPerOp": 1089.4319819999998,
+      "standardDeviationNsPerOp": 44.94911524568887
+    },
+    {
+      "name": "ParseName",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        590.18662,
+        570.87054,
+        596.136,
+        720.11868,
+        647.65968
+      ],
+      "medianNsPerOp": 596.136,
+      "minNsPerOp": 570.87054,
+      "maxNsPerOp": 720.11868,
+      "meanNsPerOp": 624.994304,
+      "standardDeviationNsPerOp": 53.91868800951806
+    },
+    {
+      "name": "ToRGB",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        12.72838,
+        8.11883,
+        7.26904,
+        7.84406,
+        7.83363
+      ],
+      "medianNsPerOp": 7.84406,
+      "minNsPerOp": 7.26904,
+      "maxNsPerOp": 12.72838,
+      "meanNsPerOp": 8.758788,
+      "standardDeviationNsPerOp": 2.00395611881498
+    },
+    {
+      "name": "ToHSL",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        180.26287,
+        161.8534,
+        173.0749,
+        167.4622,
+        170.55543
+      ],
+      "medianNsPerOp": 170.55543,
+      "minNsPerOp": 161.8534,
+      "maxNsPerOp": 180.26287,
+      "meanNsPerOp": 170.64176,
+      "standardDeviationNsPerOp": 6.096527766586487
+    },
+    {
+      "name": "ToHSV",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        193.66837,
+        174.71864,
+        182.42903,
+        184.3853,
+        171.68995
+      ],
+      "medianNsPerOp": 182.42903,
+      "minNsPerOp": 171.68995,
+      "maxNsPerOp": 193.66837,
+      "meanNsPerOp": 181.37825800000002,
+      "standardDeviationNsPerOp": 7.738308602880608
+    },
+    {
+      "name": "HexString",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        122.28368,
+        105.40323,
+        108.58331,
+        110.1831,
+        106.26231
+      ],
+      "medianNsPerOp": 108.58331,
+      "minNsPerOp": 105.40323,
+      "maxNsPerOp": 122.28368,
+      "meanNsPerOp": 110.54312599999999,
+      "standardDeviationNsPerOp": 6.108273442113085
+    },
+    {
+      "name": "Lighten",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        2167.95774,
+        2172.73177,
+        2154.36799,
+        2162.08986,
+        2192.89303
+      ],
+      "medianNsPerOp": 2167.95774,
+      "minNsPerOp": 2154.36799,
+      "maxNsPerOp": 2192.89303,
+      "meanNsPerOp": 2170.0080780000003,
+      "standardDeviationNsPerOp": 12.981940848815185
+    },
+    {
+      "name": "Mix",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        1603.63824,
+        1590.52171,
+        1569.67446,
+        1686.89357,
+        1559.52101
+      ],
+      "medianNsPerOp": 1590.52171,
+      "minNsPerOp": 1559.52101,
+      "maxNsPerOp": 1686.89357,
+      "meanNsPerOp": 1602.049798,
+      "standardDeviationNsPerOp": 45.145865652292635
+    },
+    {
+      "name": "Readability",
+      "iterations": 100000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        1391.65508,
+        1421.50253,
+        1382.30975,
+        1400.4514,
+        1376.81592
+      ],
+      "medianNsPerOp": 1391.65508,
+      "minNsPerOp": 1376.81592,
+      "maxNsPerOp": 1421.50253,
+      "meanNsPerOp": 1394.5469360000002,
+      "standardDeviationNsPerOp": 15.709660873078835
+    },
+    {
+      "name": "Analogous",
+      "iterations": 10000,
+      "repetitions": 5,
+      "nsPerOpSamples": [
+        4417.722,
+        4250.0208,
+        4147.344,
+        4422.3742,
+        4276.3074
+      ],
+      "medianNsPerOp": 4276.3074,
+      "minNsPerOp": 4147.344,
+      "maxNsPerOp": 4422.3742,
+      "meanNsPerOp": 4302.75368,
+      "standardDeviationNsPerOp": 105.0324848847517
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/1 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 1/1 completed, now fuzzing with 12 workers
+fuzz: elapsed: 3s, execs: 157689 (52558/sec), new interesting: 48 (total: 49)
+fuzz: elapsed: 6s, execs: 346570 (62943/sec), new interesting: 50 (total: 51)
+fuzz: elapsed: 9s, execs: 496028 (49821/sec), new interesting: 50 (total: 51)
+fuzz: elapsed: 12s, execs: 700888 (68305/sec), new interesting: 51 (total: 52)
+fuzz: elapsed: 15s, execs: 891858 (63656/sec), new interesting: 51 (total: 52)
+fuzz: elapsed: 18s, execs: 1095487 (67684/sec), new interesting: 51 (total: 52)
+fuzz: elapsed: 21s, execs: 1272590 (59207/sec), new interesting: 51 (total: 52)
+fuzz: elapsed: 24s, execs: 1483878 (70411/sec), new interesting: 51 (total: 52)
+fuzz: elapsed: 27s, execs: 1670069 (61999/sec), new interesting: 51 (total: 52)
+fuzz: elapsed: 30s, execs: 1879757 (69915/sec), new interesting: 51 (total: 52)
+fuzz: elapsed: 30s, execs: 1879757 (0/sec), new interesting: 51 (total: 52)
+PASS
+ok  	github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem/tinycolor	30.104s

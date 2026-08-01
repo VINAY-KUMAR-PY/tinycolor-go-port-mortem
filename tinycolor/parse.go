@@ -150,7 +150,7 @@ func boundCSSUnit(token string, maxValue float64) (float64, error) {
 	percentage := strings.Contains(token, "%")
 	value = clamp(value, 0, maxValue)
 	if percentage {
-		value = float64(int(value*maxValue)) / 100
+		value = jsParseIntNumber(value*maxValue) / 100
 	}
 	if math.Abs(value-maxValue) < 0.000001 {
 		return 1, nil

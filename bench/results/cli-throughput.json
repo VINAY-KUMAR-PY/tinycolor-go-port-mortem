@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "generatedUtc": "2026-08-01T13:47:57.138Z",
+  "runtime": "v24.17.0",
+  "platform": "linux/x64",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "reference": {
+    "commit": "b49018c9f2dbca313d80d7a4dad25e26143cfe01",
+    "sha256": "26f14ff1a19408d33c6c44f5f9d6d866ed335ddf6b0ef49d6ff41d485462fb0f"
+  },
+  "workloadRequests": 16,
+  "warmup": 2000,
+  "iterations": 20000,
+  "repetitions": 5,
+  "referenceResult": {
+    "label": "pinned JavaScript JSONL adapter",
+    "samples": [
+      {
+        "seconds": 1.986300776,
+        "requestsPerSecond": 10068.968527654646
+      },
+      {
+        "seconds": 1.683260217,
+        "requestsPerSecond": 11881.704205927894
+      },
+      {
+        "seconds": 1.768634251,
+        "requestsPerSecond": 11308.160513510264
+      },
+      {
+        "seconds": 1.750629044,
+        "requestsPerSecond": 11424.464862242969
+      },
+      {
+        "seconds": 1.701588815,
+        "requestsPerSecond": 11753.720889379494
+      }
+    ],
+    "medianRequestsPerSecond": 11424.464862242969,
+    "minRequestsPerSecond": 10068.968527654646,
+    "maxRequestsPerSecond": 11881.704205927894,
+    "meanRequestsPerSecond": 11287.403799743053,
+    "standardDeviationRequestsPerSecond": 644.1188848601844
+  },
+  "goResult": {
+    "label": "native Go JSONL adapter",
+    "samples": [
+      {
+        "seconds": 1.480117267,
+        "requestsPerSecond": 13512.442862407333
+      },
+      {
+        "seconds": 1.400889087,
+        "requestsPerSecond": 14276.647727215824
+      },
+      {
+        "seconds": 1.412561521,
+        "requestsPerSecond": 14158.675358678413
+      },
+      {
+        "seconds": 1.417249462,
+        "requestsPerSecond": 14111.841659672473
+      },
+      {
+        "seconds": 1.467611953,
+        "requestsPerSecond": 13627.580478012092
+      }
+    ],
+    "medianRequestsPerSecond": 14111.841659672473,
+    "minRequestsPerSecond": 13512.442862407333,
+    "maxRequestsPerSecond": 14276.647727215824,
+    "meanRequestsPerSecond": 13937.437617197225,
+    "standardDeviationRequestsPerSecond": 306.93921070112555
+  }
+}

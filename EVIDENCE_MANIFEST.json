@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "generatedUtc": "2026-08-01T13:51:01.886Z",
+  "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
+  "artifacts": [
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/final-summary.json",
+      "size": 1849,
+      "sha256": "d9496ba051318643a31ac1948203e6187d306fce1781ef3b7dca3703405972a4"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/final-summary.md",
+      "size": 1085,
+      "sha256": "60425726c61cd5cb9009b3ea62945f0d79694132ec06c0a6acdd1f16e412421d"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260802-summary.json",
+      "size": 1797,
+      "sha256": "83774b578f082c2ff8139270b17df05c7b0eb0a67c97724e780f29978abbf619"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260802-summary.md",
+      "size": 1035,
+      "sha256": "b2f5d1ca12ca66dc0a870e045ca23f0b5d556bb8f72635d5274f1f2b127513b9"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260803-summary.json",
+      "size": 1797,
+      "sha256": "d32f93546feda1a7cdb31b20732186a8774ac473e19c48381839185c633a5c7a"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260803-summary.md",
+      "size": 1035,
+      "sha256": "3a320ba3e89ebb1ccce54493ff097cd34972fa16ac8001842f498431f57cd2c6"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260804-summary.json",
+      "size": 1797,
+      "sha256": "030f45cad3e38969aab62cd88d1e2eff4d9d2a383188158b0659dead580ac4fc"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260804-summary.md",
+      "size": 1035,
+      "sha256": "bda168145fb5f6d094a3115e643637de846cc5a36537d0f6c600bd36ea2cb85b"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260805-summary.json",
+      "size": 1797,
+      "sha256": "7a63a4d98c57cbe24881fb79acb939939e1b5159ef699f53fd099af4d51b5c65"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260805-summary.md",
+      "size": 1035,
+      "sha256": "3cf25907b8246ed09fef2230137a28787ee2d40003ac7d2b47ec86e38559ab14"
+    },
+    {
+      "kind": "benchmark-result",
+      "path": "bench/results/cli-throughput.json",
+      "size": 2085,
+      "sha256": "a6440ad5c65a29a849c489d4be27f98eccd38153361ffe3ad8a2dcc96b0a7b36"
+    },
+    {
+      "kind": "benchmark-result",
+      "path": "bench/results/go.json",
+      "size": 13198,
+      "sha256": "308f73f72ed9c29cbf22523d8ec262bfc0b8e46d778a773d07ebdd2645ad8a85"
+    },
+    {
+      "kind": "benchmark-result",
+      "path": "bench/results/reference.json",
+      "size": 5205,
+      "sha256": "533c5cfa1130988459fb22b5cb57b0b44154e988d7842d0d7335bf193a2be63a"
+    },
+    {
+      "kind": "fuzz-output",
+      "path": "fuzz/results/alpha-20260801.txt",
+      "size": 1092,
+      "sha256": "613ff9c0daa70944fdca3c2a98b628f88dc11c1ce1f2dcc90c581189cd507c25"
+    },
+    {
+      "kind": "fuzz-output",
+      "path": "fuzz/results/formatters-20260801.txt",
+      "size": 1100,
+      "sha256": "9b007571c4eb2c3066a802f61847992f0deebe87ab425e750366a6a5815895a7"
+    },
+    {
+      "kind": "fuzz-output",
+      "path": "fuzz/results/hex-20260801.txt",
+      "size": 1113,
+      "sha256": "a9fb64c3586361c730386cdbfeba5e6ced5fe1c89d22a630c18643b1024d2f5e"
+    },
+    {
+      "kind": "fuzz-output",
+      "path": "fuzz/results/operations-20260801.txt",
+      "size": 1106,
+      "sha256": "932d4514301eb59fa500d9673b68e1ebf3a0c79754c63c7afc83d88b6953e8d6"
+    },
+    {
+      "kind": "fuzz-output",
+      "path": "fuzz/results/parse-20260801.txt",
+      "size": 1094,
+      "sha256": "8262c96acd2e47ba4ba0f7af0a44c85b03a48a8d480776b59b2d54ed0657666a"
+    },
+    {
+      "kind": "fuzz-output",
+      "path": "fuzz/results/rgb-hsl-20260801.txt",
+      "size": 1114,
+      "sha256": "0d1256cdc8c198d97464433f94fa240f1034cb83cf243d0d0dbbccaeff374d3a"
+    },
+    {
+      "kind": "fuzz-output",
+      "path": "fuzz/results/rgb-hsv-20260801.txt",
+      "size": 1113,
+      "sha256": "9bcdc687f14e6803c0990bc1ff9a6fbd1a58cbd22c72a08512b2e5784e00c6f0"
+    }
+  ]
+}
