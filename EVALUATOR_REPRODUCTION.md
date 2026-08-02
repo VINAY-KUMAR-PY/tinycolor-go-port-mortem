@@ -78,6 +78,22 @@ Curated result: 4,651 requests, 0 mismatches/timeouts/crashes/malformed response
 
 ## Production Docker path
 
+The latest CI-produced image metadata, downloaded from GitHub Actions workflow run
+[30743884350](https://github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem/actions/runs/30743884350), is committed at
+[`bench/results/production-image-metadata.json`](bench/results/production-image-metadata.json). It records the source
+commit, image ID and SHA-256, platform, image size, and the size and SHA-256 of a `docker image save` archive. To
+rebuild the production image, repeat the CI smoke and runtime-content audits, and emit the same JSON schema in one
+command from a POSIX shell:
+
+```sh
+bash scripts/verify-docker-image.sh
+```
+
+Build progress and the smoke response are written to standard error; standard output is only the machine-readable
+JSON. Set `TINYCOLOR_DOCKER_IMAGE` to choose a different local image reference. The command requires a local Docker
+daemon, Git, `tar`, and standard POSIX utilities; it does not require GitHub Actions or artifact access. Evaluators
+without a Docker daemon can independently inspect and hash the committed CI-produced metadata.
+
 ```powershell
 docker build -t tinycolor-go-port-mortem:evaluator .
 '{"op":"inspect","input":"rebeccapurple"}' | docker run --rm -i tinycolor-go-port-mortem:evaluator

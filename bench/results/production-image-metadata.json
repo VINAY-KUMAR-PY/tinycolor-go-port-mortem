@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "093f79e7a4627e981cd97de4d2522dc12c7e39e4",
+  "image": {
+    "reference": "tinycolor-production:ci",
+    "id": "sha256:589106eb7f2d04ddcede90a139c8aa0325fbbe6f873055739447d67b6a28ad7d",
+    "sha256": "589106eb7f2d04ddcede90a139c8aa0325fbbe6f873055739447d67b6a28ad7d",
+    "platform": "linux/amd64",
+    "sizeBytes": 1990808
+  },
+  "savedArchive": {
+    "format": "docker-image-save-tar",
+    "sizeBytes": 2003456,
+    "sha256": "1605f9d8319da1aa62732b975030c301759c6b9978da48dad56f6eec59ece050"
+  }
+}

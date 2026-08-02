@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedUtc": "2026-08-01T14:55:16.631Z",
+  "generatedUtc": "2026-08-02T10:34:46.830Z",
   "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
   "artifacts": [
     {
@@ -64,6 +64,12 @@
       "sha256": "3cf25907b8246ed09fef2230137a28787ee2d40003ac7d2b47ec86e38559ab14"
     },
     {
+      "kind": "deep-differential-summary",
+      "path": "differential/results/deep/summary.json",
+      "size": 1846,
+      "sha256": "d4e51e352681942c26d6f69ce13e8ddd795b132130287b295af464beeb8a3c80"
+    },
+    {
       "kind": "benchmark-result",
       "path": "bench/results/cli-throughput.json",
       "size": 2085,
@@ -86,6 +92,12 @@
       "path": "bench/results/reference.json",
       "size": 5205,
       "sha256": "533c5cfa1130988459fb22b5cb57b0b44154e988d7842d0d7335bf193a2be63a"
+    },
+    {
+      "kind": "docker-image-metadata",
+      "path": "bench/results/production-image-metadata.json",
+      "size": 543,
+      "sha256": "01bbc04a7903aea76fb20eeab0af5cf8e9d2584503be2922f334fe4cc8d6bf46"
     },
     {
       "kind": "fuzz-output",
