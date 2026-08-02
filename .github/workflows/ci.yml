@@ -135,6 +135,9 @@ jobs:
 
           image_bytes="$(docker image inspect tinycolor-production:ci --format '{{.Size}}')"
           image_human="$(numfmt --to=iec-i --suffix=B "$image_bytes")"
+          image_id="$(docker image inspect tinycolor-production:ci --format '{{.Id}}')"
+          image_sha256="${image_id#sha256:}"
+          image_platform="$(docker image inspect tinycolor-production:ci --format '{{.Os}}/{{.Architecture}}')"
           container="$(docker create tinycolor-production:ci)"
           trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
           docker export "$container" > production-image.tar
@@ -155,10 +158,54 @@ jobs:
             exit 1
           fi
 
+          docker image save tinycolor-production:ci --output production-image-archive.tar
+          archive_bytes="$(stat -c '%s' production-image-archive.tar)"
+          archive_sha256="$(sha256sum production-image-archive.tar | awk '{print $1}')"
+          # The jq program expands values supplied through --arg.
+          # shellcheck disable=SC2016
+          jq -n \
+            --arg source_commit "$GITHUB_SHA" \
+            --arg image_reference 'tinycolor-production:ci' \
+            --arg image_id "$image_id" \
+            --arg image_sha256 "$image_sha256" \
+            --arg image_platform "$image_platform" \
+            --argjson image_size_bytes "$image_bytes" \
+            --argjson archive_size_bytes "$archive_bytes" \
+            --arg archive_sha256 "$archive_sha256" \
+            '{
+              schemaVersion: 1,
+              sourceCommit: $source_commit,
+              image: {
+                reference: $image_reference,
+                id: $image_id,
+                sha256: $image_sha256,
+                platform: $image_platform,
+                sizeBytes: $image_size_bytes
+              },
+              savedArchive: {
+                format: "docker-image-save-tar",
+                sizeBytes: $archive_size_bytes,
+                sha256: $archive_sha256
+              }
+            }' > production-image-metadata.json
+          jq -e '
+            .schemaVersion == 1 and
+            (.image.sizeBytes | type == "number" and . > 0) and
+            (.image.id | test("^sha256:[0-9a-f]{64}$")) and
+            (.image.sha256 | test("^[0-9a-f]{64}$")) and
+            (.savedArchive.sizeBytes | type == "number" and . > 0) and
+            (.savedArchive.sha256 | test("^[0-9a-f]{64}$"))
+          ' production-image-metadata.json >/dev/null
+          cat production-image-metadata.json
+
           {
             echo "smoke_response=$response"
             echo "image_size_bytes=$image_bytes"
             echo "image_size_human=$image_human"
+            echo "image_id=$image_id"
+            echo "image_sha256=$image_sha256"
+            echo "saved_archive_size_bytes=$archive_bytes"
+            echo "saved_archive_sha256=$archive_sha256"
             echo 'image_owned_files=tinycolor'
             echo 'forbidden_runtime_audit=PASS'
           } | tee docker-verification.txt
@@ -167,7 +214,9 @@ jobs:
             echo
             echo "- Smoke: PASS (valid=true, hex8=ff000080)"
             echo "- Image size: $image_bytes bytes ($image_human)"
-            echo '- Image-owned filesystem: only `/tinycolor` (Docker-injected mounts listed separately)'
+            echo "- Image ID: \`$image_id\`"
+            echo "- Saved-image archive: $archive_bytes bytes, SHA-256 \`$archive_sha256\`"
+            echo "- Image-owned filesystem: only \`/tinycolor\` (Docker-injected mounts listed separately)"
             echo '- Node/Deno/JavaScript/shell/package-manager audit: PASS'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -177,6 +226,7 @@ jobs:
           name: docker-verification-${{ github.run_id }}
           path: |
             docker-verification.txt
+            production-image-metadata.json
             production-container-contents.txt
             production-image-contents.txt
           if-no-files-found: error

@@ -199,7 +199,7 @@ This attempt was performed on 2026-08-01 after installing the official current D
 ```text
 TS2307 [ERROR]: Import "@deno/shim-deno-test" not a dependency
   hint: If you want to use a JSR or npm package, try running `deno add jsr:@deno/shim-deno-test` or `deno add npm:@deno/shim-deno-test`
-    at file:///C:/Users/A.vinay%20kumar/Port-Mortem/original-tinycolor/npm/esm/test.js:6:39
+    at file:///C:/Users/<user>/Port-Mortem/original-tinycolor/npm/esm/test.js:6:39
 
 error: Type checking failed.
 ```

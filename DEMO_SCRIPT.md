@@ -24,6 +24,11 @@ go test ./tests/port -run TestGoSourcesHaveNoUnsafeOrRuntimeEscapeHatches -count
 ## 1:10–2:00 — Build and CLI
 
 ```sh
+docker run --rm -v "$PWD:/work" -w /work golang:1.22.12-bookworm sh -c '
+  go version &&
+  go test ./... &&
+  go build -buildvcs=false -trimpath -o bin/tinycolor-go122 ./cmd/tinycolor
+'
 go build -trimpath -o bin/tinycolor ./cmd/tinycolor
 printf '%s\n' \
   '{"op":"inspect","input":"hsl(270, 50%, 40%)"}' \
@@ -32,9 +37,9 @@ printf '%s\n' \
   | ./bin/tinycolor
 ```
 
-**Expected:** three JSON lines; first is valid purple, mix has hex `800080`, and most-readable returns black.
+**Expected:** the container reports Go 1.22.12 and passes the full Go suite and native build; the local CLI emits three JSON lines. The first is valid purple, mix has hex `800080`, and most-readable returns black.
 
-**Say:** “One build command produces the native persistent CLI. It parses a permissive HSL input, mixes red and blue, and selects a readable foreground without starting a new process per request. The same behavior is available through the typed Go API. Transformations return values rather than mutating shared JavaScript objects.”
+**Say:** “The supported Go 1.22 floor is exercised in the official Go 1.22.12 container before the native persistent CLI is built locally. The CLI parses a permissive HSL input, mixes red and blue, and selects a readable foreground without starting a new process per request. The same behavior is available through the typed Go API. Transformations return values rather than mutating shared JavaScript objects.”
 
 ## 2:00–3:10 — Original tests and differential evidence
 
@@ -42,12 +47,14 @@ printf '%s\n' \
 
 ```sh
 node scripts/verify-original-integrity.cjs
+docker build -f tests/original-bridge/Dockerfile -t tinycolor-original-bridge .
+docker run --rm -v "$PWD:/src:ro" tinycolor-original-bridge
 make differential-smoke
 ```
 
-**Expected:** `files=29`, the fingerprint ending `d65b41`, five test hashes; then 4,651 curated plus 5,000 generated requests with zero mismatches, timeouts, crashes, or malformed responses.
+**Expected:** `files=29`, the fingerprint ending `d65b41`, and five test hashes. The direct bridge's six regression tests pass, the unchanged original suite reports 45 passed, 0 failed, and 1 ignored, and its trace records 3,786 native Go CLI calls. The differential smoke then completes 4,651 curated plus 5,000 generated requests with zero mismatches, timeouts, crashes, or malformed responses.
 
-**Say:** “The protected upstream suite ran under Deno 1.46.3: 45 passed, zero failed, one ignored. Its 29-file fingerprint and five test hashes still match. The differential coordinator sends identical deterministic requests to persistent Node-reference and Go processes. Visible strings, channels, keys, lengths, and order compare exactly; only finite model floats use a narrow `1e-12` rule. Final evidence covers 454,651 requests across five seeds, with zero unexpected mismatches, crashes, timeouts, or malformed responses. That statement applies only to the documented scope.”
+**Say:** “The direct test-only bridge runs the hash-pinned, unchanged upstream assertions under Deno 1.46.3 and delegates their operations to the native Go CLI: 45 passed, zero failed, one ignored, with 3,786 recorded delegations. Its 29-file fingerprint and five test hashes still match. The differential coordinator separately sends identical deterministic requests to persistent Node-reference and Go processes. Visible strings, channels, keys, lengths, and order compare exactly; only finite model floats use a narrow `1e-12` rule. Final evidence covers 454,651 requests across five seeds, with zero unexpected mismatches, crashes, timeouts, or malformed responses. That statement applies only to the documented scope.”
 
 ## 3:10–4:00 — Fuzzing, fixes, and decisions
 
