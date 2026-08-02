@@ -63,3 +63,7 @@ OpenAI Codex assisted with source analysis, implementation, tests, differential 
 ## Evaluator notes
 
 Start with `make verify`. Differential testing additionally needs Node 24 and `make differential-smoke`; reference preparation downloads only the commit-pinned file and verifies size and SHA-256. On Windows systems where Application Control blocks unsigned Go-generated test executables, run `scripts/verify.ps1`; it automatically uses the official Go container without disabling security controls. A complete fresh-clone transcript and Docker route are in [EVALUATOR_REPRODUCTION.md](EVALUATOR_REPRODUCTION.md).
+
+## Post-judging remediation branch
+
+The historical final tag and evidence above remain unchanged. The `judge-remediation` branch lowers the empirically verified minimum from Go 1.26 to Go 1.22, adds an unchanged-test bridge that delegates 45 passing upstream assertions to the native Go CLI, adds Go 1.22.x/1.26.x compatibility CI, and adds production-image build/smoke/contents CI. It also neutralizes the personal username in historical baseline paths. The bridge is test-only; production remains standard-library Go in a scratch image. See [tests/original-bridge](tests/original-bridge), [FINAL_AUDIT.md](FINAL_AUDIT.md), and [EVALUATOR_REPRODUCTION.md](EVALUATOR_REPRODUCTION.md).

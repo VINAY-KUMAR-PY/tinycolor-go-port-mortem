@@ -252,7 +252,7 @@ Deno 2 ignored the legacy `test.files.exclude` configuration, discovered the gen
 
 - Official release API: `https://api.github.com/repos/denoland/deno/releases/tags/v1.46.3`
 - Official archive: `https://github.com/denoland/deno/releases/download/v1.46.3/deno-x86_64-pc-windows-msvc.zip`
-- Portable location: `C:\Users\A.vinay kumar\Port-Mortem\.tools\deno-1.46.3\deno.exe`
+- Portable location: `C:\Users\<user>\Port-Mortem\.tools\deno-1.46.3\deno.exe`
 - Archive size: 42,072,300 bytes
 - GitHub release API size: 42,072,300 bytes
 - Archive SHA-256: `d9428daa1b3763bdf562054d0fc40832658515b7071c7f7e98d61961adc2d61a`
@@ -269,7 +269,7 @@ The globally installed Deno executable was not replaced or downgraded. Its befor
 Both portable-Deno commands used:
 
 ```text
-DENO_DIR=C:\Users\A.vinay kumar\Port-Mortem\.tools\deno-cache-1.46.3
+DENO_DIR=C:\Users\<user>\Port-Mortem\.tools\deno-cache-1.46.3
 ```
 
 This kept all downloaded dependencies and compilation cache data outside both `original-tinycolor` and the submission repository. The first test populated 87 cache files. `NO_COLOR=1` was also set to keep captured output readable.
@@ -284,7 +284,7 @@ This kept all downloaded dependencies and compilation cache data outside both `o
 ### Original test command
 
 ```powershell
-& 'C:\Users\A.vinay kumar\Port-Mortem\.tools\deno-1.46.3\deno.exe' task test
+& 'C:\Users\<user>\Port-Mortem\.tools\deno-1.46.3\deno.exe' task test
 ```
 
 - Working directory: `original-tinycolor`
@@ -360,10 +360,10 @@ Warning: "files" configuration is deprecated. Please use "include" and "exclude"
 ### Isolated full build
 
 ```powershell
-& 'C:\Users\A.vinay kumar\Port-Mortem\.tools\deno-1.46.3\deno.exe' task build
+& 'C:\Users\<user>\Port-Mortem\.tools\deno-1.46.3\deno.exe' task build
 ```
 
-- Working copy: `C:\Users\A.vinay kumar\Port-Mortem\tinycolor-build-verification-temp`
+- Working copy: `C:\Users\<user>\Port-Mortem\tinycolor-build-verification-temp`
 - Exit code: 10
 - Duration: 3.638 seconds
 - Deno test phase: 45 passed, 0 failed, 1 ignored; 46 total

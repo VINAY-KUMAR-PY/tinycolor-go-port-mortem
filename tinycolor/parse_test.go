@@ -119,6 +119,19 @@ func TestRoundingBoundaries(t *testing.T) {
 	}
 }
 
+func TestParseModelDecimalTokensAsRatios(t *testing.T) {
+	color := Parse("hsv 251.1 0.887 .918")
+	if got, want := color.HSVString(), "hsv(251, 89%, 92%)"; got != want {
+		t.Fatalf("HSVString() = %q, want %q", got, want)
+	}
+	if got, want := Parse("hsl(.5, .5, .5)").HSLString(), "hsl(0, 50%, 50%)"; got != want {
+		t.Fatalf("HSLString() = %q, want %q", got, want)
+	}
+	if got, want := Parse("hsl(1, 2, 3)").Hex(), "080807"; got != want {
+		t.Fatalf("Hex() = %q, want %q", got, want)
+	}
+}
+
 func closeFloat(got, want, tolerance float64) bool {
 	return math.Abs(got-want) <= tolerance
 }

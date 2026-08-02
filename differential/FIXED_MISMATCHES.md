@@ -1,6 +1,6 @@
 # Fixed differential mismatches
 
-This file records mismatches actually reproduced against the hash-verified pinned JavaScript reference during Phase 2. Each algorithm fix has a native regression test and a committed differential request.
+This file records mismatches actually reproduced against the hash-verified pinned JavaScript reference during Phase 2 and the later unchanged-suite bridge. Each behavior fix has a native regression test and a committed differential request.
 
 ## Invalid-color modifications were reset to black
 
@@ -46,3 +46,13 @@ This file records mismatches actually reproduced against the hash-verified pinne
 ## Harness-scope correction
 
 The first curated run mistakenly compared Go-only generic `polyad(5)` with a structured reference-adapter exclusion. The pinned public prototype exposes only `triad` and `tetrad`, so this was a corpus-scope defect, not an implementation mismatch. The out-of-scope request was removed from the parity corpus; the adapter error path remains tested, and `PARITY_SCOPE.md` records the exclusion.
+
+## Decimal HSV/HSL components were not treated as ratios
+
+- Status: fixed during post-judging remediation; unchanged assertions and expanded differential corpus pass.
+- First detected: unchanged upstream `HSV Parsing` assertions through the native-Go bridge.
+- Reproduction: `{"op":"inspect","input":"hsv 251.1 0.887 .918"}`.
+- Reference output: `hsv(251, 89%, 92%)`; previous Go output normalized the decimal saturation and value as sub-one percentages.
+- Root cause: TinyColor converts model saturation/value/lightness values at or below one into percentage strings before bounding, while the Go string parser sent them directly to the percentage-scale bound.
+- Code fix: `boundModelUnit` performs TinyColor's ratio conversion for the second and third HSL/HSV components while leaving hue in degrees.
+- Regression location: `TestParseModelDecimalTokensAsRatios` in `tinycolor/parse_test.go` and curated cases `regression-hsv-decimal-ratios` and `regression-hsl-hue-is-not-a-ratio`.

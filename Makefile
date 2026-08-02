@@ -1,4 +1,4 @@
-.PHONY: format format-check vet test race coverage build build-differential unsafe-check evidence-verify verify prepare-reference reference-test differential-smoke differential differential-final differential-multiseed fuzz-long benchmark operational-metrics parity-report verify-all clean
+.PHONY: format format-check vet test race coverage build build-differential unsafe-check evidence-verify verify prepare-reference reference-test original-bridge differential-smoke differential differential-final differential-multiseed fuzz-long benchmark operational-metrics parity-report verify-all clean
 
 GO ?= go
 NODE ?= node
@@ -49,6 +49,9 @@ prepare-reference:
 
 reference-test: prepare-reference
 	TINYCOLOR_REFERENCE=$(REFERENCE) $(NODE) differential/reference_adapter.test.cjs
+
+original-bridge:
+	$(NODE) tests/original-bridge/runner.cjs
 
 differential-smoke: prepare-reference build build-differential reference-test
 	$(DIFFERENTIAL_BINARY) --seed $(SEED) --cases 5000 --corpus differential/corpus/curated.json --results differential/results/tmp/smoke --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode combined

@@ -6,7 +6,7 @@ This repository ports [TinyColor](https://github.com/bgrins/TinyColor) from Java
 
 The port implements TinyColor parsing, conversion, formatting, modification, mixing, readability, palettes, named colors, and legacy filters as a standard-library-only Go package plus a streaming JSON Lines CLI. The production package and CLI contain no JavaScript runtime, wrapper, proxy, cgo, or `unsafe` code.
 
-Verified evidence: original tests **45 passed, 0 failed, 1 ignored**; final differential evidence **454,651 requests, 0 unexpected mismatches, 0 crashes, 0 timeouts**; native fuzzing **25,586,709 executions, 0 failures**. Performance evidence includes in-process benchmarks, persistent throughput, startup latency, request-latency percentiles, RSS, binary size, and Docker image size.
+Verified evidence: the unchanged original assertions execute through the native Go CLI with **45 passed, 0 failed, 1 ignored**; final differential evidence records **454,651 requests, 0 unexpected mismatches, 0 crashes, 0 timeouts**; native fuzzing records **25,586,709 executions, 0 failures**. Performance evidence includes in-process benchmarks, persistent throughput, startup latency, request-latency percentiles, RSS, binary size, and Docker image size.
 
 ```sh
 go build -trimpath -o bin/tinycolor ./cmd/tinycolor   # one-command build
@@ -18,17 +18,18 @@ make verify                                           # one-command verification
 | Check | Recorded result | Evidence |
 |---|---:|---|
 | Protected upstream tests | 45 passed, 0 failed, 1 ignored | [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md) |
+| Unchanged assertions through native Go | 45 passed, 0 failed, 1 ignored; 3,786 native CLI calls in the recorded remediation run | [tests/original-bridge](tests/original-bridge) |
 | Protected snapshot integrity | 29 files and all 5 test hashes matched | [ORIGINAL_TEST_HASHES.sha256](ORIGINAL_TEST_HASHES.sha256) |
 | Deterministic differential runs | 454,651 requests; 0 unexpected mismatches | [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) |
 | Native Go fuzzing | 25,586,709 executions; 0 failures | [FUZZ_REPORT.md](FUZZ_REPORT.md) |
-| Go package coverage | 92.1% for `tinycolor` in the final local gate | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
+| Go package coverage | 92.4% for `tinycolor` in the remediation local gate | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
 | Benchmarks | reproducible raw summaries and operational metrics | [BENCHMARKS.md](BENCHMARKS.md) |
 
-Four real Go parity defects found by differential testing were fixed and retained as regressions. “Zero unexpected mismatches” applies only to the documented tested scope and is not a universal equivalence claim.
+Five real Go parity defects found by differential and unchanged-suite testing were fixed and retained as regressions. “Zero unexpected mismatches” applies only to the documented tested scope and is not a universal equivalence claim.
 
 ## 3. Quick start
 
-Go 1.26 or newer is required. Node.js is needed only for differential testing.
+Go 1.22 or newer is supported. The minimum was verified with Go 1.22.12; CI also tests the current project lane, Go 1.26.x. Node.js and Deno are test-only dependencies for differential and unchanged-suite testing.
 
 ```sh
 go mod download
@@ -70,7 +71,7 @@ printf '%s\n' \
   | ./bin/tinycolor
 ```
 
-Supported operations are `inspect`, `lighten`, `brighten`, `darken`, `saturate`, `desaturate`, `greyscale`, `spin`, `mix`, `readability`, `isReadable`, `mostReadable`, `filter`, `complement`, `analogous`, `monochromatic`, `splitComplement`, `triad`, `tetrad`, and `polyad`.
+Supported operations are `inspect`, `setAlpha`, `equals`, `lighten`, `brighten`, `darken`, `saturate`, `desaturate`, `greyscale`, `spin`, `mix`, `readability`, `isReadable`, `mostReadable`, `filter`, `complement`, `analogous`, `monochromatic`, `splitComplement`, `triad`, `tetrad`, and `polyad`. JSONL stdin remains the normal streaming interface; `--request JSON` is a native single-request mode for synchronous test adapters.
 
 ## 6. Test and verification
 
@@ -80,9 +81,10 @@ go test -race ./...
 go test -coverprofile=coverage.out ./...
 go tool cover -func=coverage.out
 node scripts/verify-evidence-manifest.cjs
+make original-bridge
 ```
 
-CI repeats formatting, vet, unit, race, coverage, build, smoke, safety, reference, and differential checks. The Windows validation equivalent is `scripts/verify.ps1`.
+CI repeats formatting, vet, unit, race, coverage, build, smoke, safety, reference, and differential checks. Independent jobs cover Go 1.22.x/1.26.x compatibility, the unchanged original-suite bridge, and production Docker build/smoke/filesystem inspection. The Windows validation equivalent is `scripts/verify.ps1`.
 
 ## 7. Differential testing
 
@@ -94,7 +96,7 @@ make reference-test
 make differential-smoke
 ```
 
-For the sustained recorded evidence, use `make differential-final` and `make differential-multiseed`. See [PARITY_SCOPE.md](PARITY_SCOPE.md) for exact comparison policy and exclusions, and [differential/FIXED_MISMATCHES.md](differential/FIXED_MISMATCHES.md) for the four fixed defects.
+For the sustained recorded evidence, use `make differential-final` and `make differential-multiseed`. See [PARITY_SCOPE.md](PARITY_SCOPE.md) for exact comparison policy and exclusions, and [differential/FIXED_MISMATCHES.md](differential/FIXED_MISMATCHES.md) for the differential defects. The direct bridge is documented separately under [tests/original-bridge](tests/original-bridge).
 
 ## 8. Benchmarks
 

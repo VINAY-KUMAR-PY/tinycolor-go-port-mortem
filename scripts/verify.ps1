@@ -33,9 +33,9 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw 'The host Go compiler is unavailable and Docker is not running'
         }
-        Write-Host 'Host Go tools are not executable; verifying with official golang:1.26-alpine container'
+        Write-Host 'Host Go tools are not executable; verifying with official golang:1.22-alpine container'
         $mount = "${repository}:/src"
-        $container = @('run', '--rm', '-v', $mount, '-w', '/src', 'golang:1.26-alpine')
+        $container = @('run', '--rm', '-v', $mount, '-w', '/src', 'golang:1.22-alpine')
 
         $unformatted = & docker @container gofmt -l .
         if ($LASTEXITCODE -ne 0) { throw 'container gofmt failed' }
@@ -49,14 +49,14 @@ try {
         & docker @container go build -trimpath -o bin/tinycolor ./cmd/tinycolor
         if ($LASTEXITCODE -ne 0) { throw 'container Linux build failed' }
 
-        $response = '{"op":"inspect","input":"#ff000080"}' | & docker run --rm -i -v $mount -w /src golang:1.26-alpine ./bin/tinycolor
+        $response = '{"op":"inspect","input":"#ff000080"}' | & docker run --rm -i -v $mount -w /src golang:1.22-alpine ./bin/tinycolor
         if ($LASTEXITCODE -ne 0) { throw 'container CLI smoke test failed' }
         $parsed = $response | ConvertFrom-Json
         if (-not $parsed.valid -or $parsed.hex8 -ne 'ff000080') {
             throw "container CLI smoke response was unexpected: $response"
         }
 
-        & docker run --rm -v $mount -w /src -e CGO_ENABLED=0 -e GOOS=windows -e GOARCH=amd64 golang:1.26-alpine go build -trimpath -o bin/tinycolor.exe ./cmd/tinycolor
+        & docker run --rm -v $mount -w /src -e CGO_ENABLED=0 -e GOOS=windows -e GOARCH=amd64 golang:1.22-alpine go build -trimpath -o bin/tinycolor.exe ./cmd/tinycolor
         if ($LASTEXITCODE -ne 0) { throw 'container Windows build failed' }
     } else {
         $unformatted = & $gofmt -l .

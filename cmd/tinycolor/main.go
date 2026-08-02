@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"strings"
 
@@ -82,7 +83,25 @@ type errorResponse struct {
 	Error errorDetail `json:"error"`
 }
 
-func main() { os.Exit(run(os.Stdin, os.Stdout, os.Stderr)) }
+func main() {
+	input, err := commandInput(os.Args[1:], os.Stdin)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	os.Exit(run(input, os.Stdout, os.Stderr))
+}
+
+func commandInput(args []string, stdin io.Reader) (io.Reader, error) {
+	switch {
+	case len(args) == 0:
+		return stdin, nil
+	case len(args) == 2 && args[0] == "--request":
+		return strings.NewReader(args[1] + "\n"), nil
+	default:
+		return nil, errors.New("usage: tinycolor [--request JSON]")
+	}
+}
 
 func run(input io.Reader, output, diagnostics io.Writer) int {
 	scanner := bufio.NewScanner(input)
@@ -150,6 +169,15 @@ func execute(req request) (any, error) {
 	switch req.Op {
 	case "inspect":
 		return inspect(color, req.Format), nil
+	case "setAlpha":
+		return modify(func(c tinycolor.Color) tinycolor.Color { return c.WithAlpha(amount(math.NaN())) }), nil
+	case "equals":
+		if req.Other == "" {
+			return nil, errors.New("other is required for equals")
+		}
+		return struct {
+			Equal bool `json:"equal"`
+		}{tinycolor.Equals(color, tinycolor.Parse(req.Other))}, nil
 	case "lighten":
 		return modify(func(c tinycolor.Color) tinycolor.Color { return c.Lighten(amount(10)) }), nil
 	case "brighten":

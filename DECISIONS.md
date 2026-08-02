@@ -131,3 +131,14 @@
 - Rationale: every request is reproducible from evidence, the committed corpus stays reviewable, and observable differences cannot be normalized away.
 - Consequences: error message prose and two schema-only false-value representations are excluded as documented; mismatches receive stable signatures, three probes, minimization, and promotion to regression cases after a real fix.
 - Verification evidence: 454,651 final requests across five seeds completed with zero remaining mismatches; fixed mismatches are retained in `differential/FIXED_MISMATCHES.md` and curated regression cases.
+
+## 13. Hash-gated unchanged-test bridge through the native CLI
+
+- Status: Accepted
+- Date: 2026-08-02
+- Context: the tagged final revision proved parity through a hash-gated differential harness, but did not literally execute upstream's unchanged Deno assertions against the Go port.
+- Alternatives considered: keep only differential evidence; translate assertions into Go; edit upstream tests; embed a JavaScript engine; use a test-only API facade that delegates each color result to the native CLI.
+- Decision: preserve `test.js` byte-for-byte in a disposable workspace and supply a test-only synchronous facade at its existing `./mod.js` import. The facade is restricted to object wrapping, argument serialization, response deserialization, mutation shape, and method mapping; color behavior is delegated to the native Go CLI and traced per call.
+- Rationale: this directly exercises the historical assertions while keeping production native, avoiding altered expectations and avoiding a second JavaScript color implementation.
+- Consequences: the bridge test environment needs Deno and Node, process-per-call execution is intentionally slower than the persistent differential harness, and JavaScript object identity remains an adaptation concern. The production package and image gain no JavaScript runtime.
+- Verification evidence: bridge regression tests cover real delegation, malformed output, process failure, cleanup, and prohibited helper detection; the full run reported 46 discovered, 45 passed, 0 failed, 1 ignored, 3,786 delegated native calls, and matching pre/post hashes.

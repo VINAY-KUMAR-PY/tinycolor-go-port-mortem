@@ -38,6 +38,50 @@ func TestRunInspectAndContinueAfterMalformedJSON(t *testing.T) {
 	}
 }
 
+func TestRunSupportsBridgeOperations(t *testing.T) {
+	input := strings.Join([]string{
+		`{"op":"setAlpha","input":"red","amount":0.5}`,
+		`{"op":"setAlpha","input":"red"}`,
+		`{"op":"equals","input":"#f00","other":"rgb(255, 0, 0)"}`,
+	}, "\n") + "\n"
+	var output, diagnostics bytes.Buffer
+	if code := run(strings.NewReader(input), &output, &diagnostics); code != 0 {
+		t.Fatalf("run code = %d, diagnostics = %q", code, diagnostics.String())
+	}
+	lines := strings.Split(strings.TrimSpace(output.String()), "\n")
+	if len(lines) != 3 {
+		t.Fatalf("response count = %d, output = %q", len(lines), output.String())
+	}
+	if !strings.Contains(lines[0], `"alpha":0.5`) || !strings.Contains(lines[1], `"alpha":1`) {
+		t.Fatalf("setAlpha responses = %q", lines[:2])
+	}
+	if !strings.Contains(lines[2], `"equal":true`) {
+		t.Fatalf("equals response = %q", lines[2])
+	}
+}
+
+func TestCommandInputSupportsStdinAndSingleRequest(t *testing.T) {
+	stdin := strings.NewReader("stdin")
+	reader, err := commandInput(nil, stdin)
+	if err != nil || reader != stdin {
+		t.Fatalf("stdin mode reader=%v err=%v", reader, err)
+	}
+	reader, err = commandInput([]string{"--request", `{"op":"inspect","input":"red"}`}, stdin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := new(bytes.Buffer)
+	if _, err := data.ReadFrom(reader); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := data.String(), "{\"op\":\"inspect\",\"input\":\"red\"}\n"; got != want {
+		t.Fatalf("single request = %q, want %q", got, want)
+	}
+	if _, err := commandInput([]string{"unexpected"}, stdin); err == nil {
+		t.Fatal("invalid arguments were accepted")
+	}
+}
+
 func TestExecuteOperations(t *testing.T) {
 	amount := 50.0
 	tests := []request{

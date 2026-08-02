@@ -35,3 +35,13 @@ The two schema normalizations are representational only: JavaScript `getFormat()
 - `tinycolor.random()` is nondeterministic and is excluded from exact comparison. No seeded random implementation is substituted in either adapter.
 
 The JavaScript adapter and JavaScript benchmarks are test-only tooling under `differential/` and `bench/`. Production Go packages and the Go CLI neither embed nor execute JavaScript.
+
+## Post-judging unchanged-suite evidence
+
+The differential history above is preserved: the tagged final revision established Go parity through the structured differential contract, not by redirecting the original assertions. The `judge-remediation` branch adds a second, independent layer under `tests/original-bridge/`.
+
+That runner requires the exact `test.js` digest `d3ee551300d47843198f1156f73d3904ca37e8625999977faa06f0825a1e72ec`, copies the bytes unchanged to a disposable workspace, and supplies only the expected `./mod.js` test import. The facade performs API-shape adaptation and synchronous native CLI calls; it does not implement parsing, conversion, formatting, modification, palette, filter, equality, alpha-normalization, or readability algorithms. A disposable operation trace counted 3,786 native CLI calls in the recorded full run. The result was 46 discovered, 45 passed, 0 failed, and the upstream-disabled polyad test ignored. Both source and copied hashes matched again after execution.
+
+Object identity, JavaScript mutation shape, argument serialization, method-name mapping, and nondeterministic random input generation remain facade responsibilities because they are language/API mechanics rather than color algorithms. Production remains the native Go package and CLI.
+
+The remediation gate also reran the expanded 4,653-request curated corpus and two fresh 50,000-case generated seeds, `20260807` and `20260808`. All 104,653 requests completed with zero mismatch, timeout, or crash. These additional runs supplement rather than rewrite the 454,651-request tagged evidence set.
