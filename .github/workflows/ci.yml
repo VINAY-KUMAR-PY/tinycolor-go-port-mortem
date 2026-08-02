@@ -17,6 +17,11 @@ on:
         description: Stop after this many mismatches
         required: true
         default: '1'
+      deep:
+        description: Run 200000 generated cases with the workflow run ID as a fresh seed
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -234,8 +239,8 @@ jobs:
   differential:
     runs-on: ubuntu-latest
     env:
-      DIFF_SEED: ${{ inputs.seed || '20260801' }}
-      DIFF_CASES: ${{ inputs.cases || '5000' }}
+      DIFF_SEED: ${{ inputs.deep && github.run_id || inputs.seed || '20260801' }}
+      DIFF_CASES: ${{ inputs.deep && '200000' || inputs.cases || '5000' }}
       DIFF_MAX_MISMATCHES: ${{ inputs.max_mismatches || '1' }}
       TINYCOLOR_REFERENCE: .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js
     steps:
@@ -267,7 +272,7 @@ jobs:
           go build -trimpath -o bin/tinycolor ./cmd/tinycolor
           go build -trimpath -o bin/differential ./cmd/differential
 
-      - name: Run curated and generated differential smoke suite
+      - name: Run curated and generated differential suite
         run: >-
           ./bin/differential
           --seed "$DIFF_SEED"

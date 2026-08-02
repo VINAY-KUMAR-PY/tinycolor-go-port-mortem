@@ -44,7 +44,7 @@ Every continuously triggered GitHub Actions job must be green:
 - `docker-verification`: production build, smoke, contents/runtime audit, and machine-readable size/SHA-256 metadata
 - `differential`: pinned-reference preparation, adapter tests, native adapter builds, and curated plus generated comparisons
 
-The separately dispatchable `deep-differential` workflow enforces at least 200,000 generated cases, uses the unique workflow run ID as its seed when none is supplied, and uploads JSON and Markdown summaries. It is an additive on-demand companion to the continuously triggered differential smoke job.
+The existing `ci` workflow's `deep` dispatch input forces 200,000 generated cases, uses the unique workflow run ID as its fresh seed, and uploads JSON and Markdown summaries. It is an additive on-demand mode; continuously triggered runs retain the existing differential smoke size.
 
 Primary evidence:
 
