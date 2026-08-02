@@ -86,7 +86,7 @@ async function main() {
     fs.copyFileSync(path.join(repository, 'differential', 'corpus', 'css_names.json'), namesFile);
 
     process.stdout.write(`original_test_source=${original.source}\noriginal_test_sha256=${sourceHash}\ntemporary_workspace=${temporary}\n`);
-    let result = run(options.go, ['build', '-trimpath', '-o', binary, './cmd/tinycolor'], { cwd: repository });
+    let result = run(options.go, ['build', '-buildvcs=false', '-trimpath', '-o', binary, './cmd/tinycolor'], { cwd: repository });
     if (result.status !== 0) throw new Error('native Go CLI build failed');
 
     result = run(options.node, ['--test', path.join(__dirname, 'bridge.test.cjs')], {
