@@ -16,7 +16,7 @@
 
 **Original commit:** `b49018c9f2dbca313d80d7a4dad25e26143cfe01`
 
-**Final source revision:** the commit referenced by annotated tag `port-mortem-final`. The tag is planned for the commit containing this submission document and is created only after its `verify` and `differential` CI jobs pass. Evaluators can resolve the literal SHA with `git rev-parse port-mortem-final^{commit}`.
+**Final source revision record:** the immutable annotated tag `port-mortem-final` resolves to `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1` and represents the pre-remediation submission. It is not the current project head. At the start of this remediation, `main` resolves to `3f83945a0a12f6aa919372ab320cd53889ea4397`, which contains the verified Go 1.22 version-floor and direct original-suite bridge remediation. No replacement tag has been selected or created; whether to tag a newer revision is a decision reserved for the repository owner.
 
 **Build:** `go build -trimpath -o bin/tinycolor ./cmd/tinycolor`
 
@@ -36,10 +36,15 @@ Seven native fuzz targets completed 25,586,709 executions without a failure. Rec
 
 ## CI and evidence
 
-The release gate requires both GitHub Actions jobs to be green:
+Every continuously triggered GitHub Actions job must be green:
 
+- `go-compatibility`: Go 1.22.x and 1.26.x module, format, vet, test, and native-build checks
 - `verify`: formatting, vet, unit tests, race detector, coverage, native build, CLI smoke, and forbidden-import audit
+- `original-suite-bridge`: the unchanged original assertions delegated through the native Go CLI
+- `docker-verification`: production build, smoke, contents/runtime audit, and machine-readable size/SHA-256 metadata
 - `differential`: pinned-reference preparation, adapter tests, native adapter builds, and curated plus generated comparisons
+
+The existing `ci` workflow's `deep` dispatch input forces 200,000 generated cases, uses the unique workflow run ID as its fresh seed, and uploads JSON and Markdown summaries. It is an additive on-demand mode; continuously triggered runs retain the existing differential smoke size.
 
 Primary evidence:
 
@@ -66,4 +71,4 @@ Start with `make verify`. Differential testing additionally needs Node 24 and `m
 
 ## Post-judging remediation branch
 
-The historical final tag and evidence above remain unchanged. The `judge-remediation` branch lowers the empirically verified minimum from Go 1.26 to Go 1.22, adds an unchanged-test bridge that delegates 45 passing upstream assertions to the native Go CLI, adds Go 1.22.x/1.26.x compatibility CI, and adds production-image build/smoke/contents CI. It also neutralizes the personal username in historical baseline paths. The bridge is test-only; production remains standard-library Go in a scratch image. See [tests/original-bridge](tests/original-bridge), [FINAL_AUDIT.md](FINAL_AUDIT.md), and [EVALUATOR_REPRODUCTION.md](EVALUATOR_REPRODUCTION.md).
+The historical final tag and its evidence remain unchanged. Current `main` contains the remediation first developed on `judge-remediation`: it lowers the empirically verified minimum from Go 1.26 to Go 1.22, adds an unchanged-test bridge that delegates 45 passing upstream assertions to the native Go CLI, adds Go 1.22.x/1.26.x compatibility CI, and adds production-image build/smoke/contents CI. It also neutralizes personal usernames in historical baseline paths. The bridge is test-only; production remains standard-library Go in a scratch image. See [tests/original-bridge](tests/original-bridge), [FINAL_AUDIT.md](FINAL_AUDIT.md), and [EVALUATOR_REPRODUCTION.md](EVALUATOR_REPRODUCTION.md).
