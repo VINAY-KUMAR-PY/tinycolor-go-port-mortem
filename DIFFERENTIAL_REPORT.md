@@ -1,6 +1,6 @@
 # Differential parity report
 
-Result: **PASS**. Zero unexpected mismatches were observed across 250,000 generated requests and the committed curated corpus under the documented comparison policy. Including four additional generated seeds, 454,651 requests completed across 5 deterministic runs with 0 mismatches, 0 timeouts, 0 crashes, and 0 malformed adapter responses.
+Result: **PASS**. Zero unexpected mismatches were observed across 250,000 generated requests and the committed curated corpus under the documented comparison policy. Including four additional generated seeds, the historical Phase 2 record remains 454,651 requests across 5 deterministic runs with 0 mismatches, 0 timeouts, 0 crashes, and 0 malformed adapter responses. A separate fresh deep CI run completed another 204,653 requests with the same zero-failure result; it is recorded below without replacing or altering that historical record.
 
 The reference was TinyColor commit `b49018c9f2dbca313d80d7a4dad25e26143cfe01`, file `tinycolor.js`, size 37,520 bytes, SHA-256 `26f14ff1a19408d33c6c44f5f9d6d866ed335ddf6b0ef49d6ff41d485462fb0f`. It was copied from the matching protected sibling snapshot into ignored cache storage after size/hash verification; CI uses only the manifest's exact commit URL and applies the same gates. The tested working tree began at Go commit `0ab64093ad73bacbc956720c450045e6cd4483cd`; the Phase 2 commit and pushed CI result are reported separately because evidence must be generated before committing.
 
@@ -10,7 +10,15 @@ A native Go coordinator keeps two persistent child processes alive: the test-onl
 
 Numeric HSL/HSV/alpha/luminance values use combined absolute/relative tolerance `1e-12`. Strings, names, hex, validity, detected format, booleans, integer channels, error codes, object keys, array lengths, and palette order are exact. Only JavaScript false-format to empty string and false-name to JSON null are schema normalizations; diagnostic error prose is excluded. See [PARITY_SCOPE.md](PARITY_SCOPE.md) for the complete request/response schema, inclusions, exclusions, and why this evidence is not a universal proof.
 
-## Executed runs
+## Fresh deep CI evidence
+
+GitHub Actions workflow run [30743884350](https://github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem/actions/runs/30743884350) dispatched the existing `ci` workflow with `deep: true` against verified `main` commit `093f79e7a4627e981cd97de4d2522dc12c7e39e4`. The workflow used its run ID as the seed and preserved the downloaded machine summary in this repository.
+
+| Evidence | Date (UTC) | Seed | Mode | Curated | Generated | Completed | Mismatches | Timeouts | Crashes | Malformed | Duration (s) |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [deep/summary.json](differential/results/deep/summary.json) | 2026-08-02 | 30743884350 | combined | 4653 | 200000 | 204653 | 0 | 0 | 0 | 0 | 70.281 |
+
+## Historical Phase 2 executed runs
 
 | Evidence | Seed | Mode | Curated | Generated | Mismatches | Duration (s) |
 |---|---:|---|---:|---:|---:|---:|
@@ -77,6 +85,7 @@ The equivalent complete Windows and POSIX container flows are `scripts/reproduce
 | `differential/results/seed-20260804-summary.md` | 1035 | `bda168145fb5f6d094a3115e643637de846cc5a36537d0f6c600bd36ea2cb85b` |
 | `differential/results/seed-20260805-summary.json` | 1797 | `7a63a4d98c57cbe24881fb79acb939939e1b5159ef699f53fd099af4d51b5c65` |
 | `differential/results/seed-20260805-summary.md` | 1035 | `3cf25907b8246ed09fef2230137a28787ee2d40003ac7d2b47ec86e38559ab14` |
+| `differential/results/deep/summary.json` | 1846 | `d4e51e352681942c26d6f69ce13e8ddd795b132130287b295af464beeb8a3c80` |
 
 No per-request JSONL was retained for passing final runs. Locally retained discovery mismatch evidence is ignored; the runner records path, size, and SHA-256 whenever such evidence is produced.
 
