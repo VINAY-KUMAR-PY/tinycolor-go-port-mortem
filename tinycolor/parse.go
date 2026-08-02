@@ -111,8 +111,8 @@ func parsedRGB(red, green, blue, alpha, original string) (Color, error) {
 
 func parsedModel(hue, second, third, alpha string, hsv bool, original string) (Color, error) {
 	h, errH := boundCSSUnit(hue, 360)
-	s, errS := boundCSSUnit(second, 100)
-	x, errX := boundCSSUnit(third, 100)
+	s, errS := boundModelUnit(second, 100)
+	x, errX := boundModelUnit(third, 100)
 	if errH != nil || errS != nil || errX != nil {
 		return newColor(0, 0, 0, 1, false, FormatUnknown, original), fmt.Errorf("%w: %q", ErrInvalidInput, original)
 	}
@@ -156,6 +156,19 @@ func boundCSSUnit(token string, maxValue float64) (float64, error) {
 		return 1, nil
 	}
 	return math.Mod(value, maxValue) / maxValue, nil
+}
+
+func boundModelUnit(token string, maxValue float64) (float64, error) {
+	if !strings.Contains(token, "%") {
+		value, err := strconv.ParseFloat(token, 64)
+		if err != nil {
+			return 0, err
+		}
+		if value <= 1 {
+			token = strconv.FormatFloat(value*100, 'g', -1, 64) + "%"
+		}
+	}
+	return boundCSSUnit(token, maxValue)
 }
 
 func parseAlpha(token string) float64 {

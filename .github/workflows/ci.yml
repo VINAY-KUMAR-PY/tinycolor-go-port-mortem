@@ -22,6 +22,34 @@ permissions:
   contents: read
 
 jobs:
+  go-compatibility:
+    name: Go ${{ matrix.go }} compatibility
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.22.x', '1.26.x']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          cache: true
+
+      - name: Verify module and source
+        shell: bash
+        run: |
+          go version
+          go mod download
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test ./...
+          go build -trimpath -o /tmp/tinycolor ./cmd/tinycolor
+          go build -trimpath -o /tmp/differential ./cmd/differential
+
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -72,6 +100,85 @@ jobs:
         with:
           name: coverage
           path: coverage.out
+          if-no-files-found: error
+
+  original-suite-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Build pinned bridge toolchain
+        run: docker build -f tests/original-bridge/Dockerfile -t tinycolor-original-bridge .
+
+      - name: Run unchanged original assertions through native Go
+        shell: bash
+        run: docker run --rm -v "$PWD:/src:ro" tinycolor-original-bridge
+
+  docker-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Build production image
+        run: docker build --pull -t tinycolor-production:ci .
+
+      - name: Smoke-test and inspect production image
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(printf '%s\n' '{"op":"inspect","input":"#ff000080"}' | docker run --rm -i tinycolor-production:ci)"
+          printf '%s\n' "$response"
+          grep -F '"valid":true' <<<"$response"
+          grep -F '"hex8":"ff000080"' <<<"$response"
+
+          image_bytes="$(docker image inspect tinycolor-production:ci --format '{{.Size}}')"
+          image_human="$(numfmt --to=iec-i --suffix=B "$image_bytes")"
+          container="$(docker create tinycolor-production:ci)"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker export "$container" > production-image.tar
+          tar -tf production-image.tar | tee production-container-contents.txt
+          grep -Ev '^(\.dockerenv|dev(/.*)?|etc/|etc/(hostname|hosts|mtab|resolv\.conf)|proc(/.*)?|sys(/.*)?)$' \
+            production-container-contents.txt > production-image-contents.txt
+          test "$(wc -l < production-image-contents.txt)" -eq 1
+          grep -Fx 'tinycolor' production-image-contents.txt
+
+          for forbidden in /bin/sh /bin/node /usr/local/bin/node /deno /usr/local/bin/deno /sbin/apk /usr/bin/apt /usr/bin/apt-get /usr/bin/npm; do
+            if docker run --rm --entrypoint "$forbidden" tinycolor-production:ci --version >/dev/null 2>&1; then
+              echo "forbidden runtime present: $forbidden" >&2
+              exit 1
+            fi
+          done
+          if grep -Ei '\.(js|mjs|cjs)$|tinycolor\.js|original-bridge' production-image-contents.txt; then
+            echo 'JavaScript/reference test content found in production image' >&2
+            exit 1
+          fi
+
+          {
+            echo "smoke_response=$response"
+            echo "image_size_bytes=$image_bytes"
+            echo "image_size_human=$image_human"
+            echo 'image_owned_files=tinycolor'
+            echo 'forbidden_runtime_audit=PASS'
+          } | tee docker-verification.txt
+          {
+            echo '### Production Docker verification'
+            echo
+            echo "- Smoke: PASS (valid=true, hex8=ff000080)"
+            echo "- Image size: $image_bytes bytes ($image_human)"
+            echo '- Image-owned filesystem: only `/tinycolor` (Docker-injected mounts listed separately)'
+            echo '- Node/Deno/JavaScript/shell/package-manager audit: PASS'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Docker verification
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-verification-${{ github.run_id }}
+          path: |
+            docker-verification.txt
+            production-container-contents.txt
+            production-image-contents.txt
           if-no-files-found: error
 
   differential:

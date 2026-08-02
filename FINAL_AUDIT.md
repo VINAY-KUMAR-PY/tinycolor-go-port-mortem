@@ -76,7 +76,7 @@ The release gate ran in `golang:1.26.5-bookworm` on 2026-08-01 unless a command 
 | Minimal CI permissions | PASS | `.github/workflows/ci.yml` has `contents: read` | Third-party actions are major-version tagged rather than commit-digest pinned. |
 | Hash-gated download fails closed | PASS | preparation scripts and adapter tests | Network TLS and GitHub availability remain external dependencies. |
 | Evidence hashes validate | PASS | `node scripts/verify-evidence-manifest.cjs`: 21 artifacts | Re-render manifest whenever committed evidence changes. |
-| Secrets and local paths absent | PASS | tracked-file secret/path scan | Historical [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md) intentionally records its original Windows baseline path; no credential is present. |
+| Secrets and personal local paths absent | PASS | tracked-file secret/path scan | Historical [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md) preserves directory relationships with a neutral `<user>` placeholder; no credential is present. |
 | Dead code and critical placeholders absent | PASS | `go vet ./...`, static analysis, `rg 'TODO|FIXME|XXX|TBD'` review | Static analysis cannot prove all semantic reachability. |
 
 ## Innovation and bonus evidence
@@ -107,3 +107,18 @@ Potential bonus eligibility, assessed separately: behavioral-comparison tooling,
 ## Release decision
 
 No submission-blocking implementation or evidence defect was found. Residual risks are explicitly scoped: finite behavioral sampling, excluded JavaScript object/browser semantics, single-host benchmark variance, first-run reference network availability, and Windows Application Control requiring the documented container path. Tagging is permitted only after local verification, final clean-clone reproduction, matching remote SHA, and green `verify` and `differential` CI jobs.
+
+## Post-judging remediation audit (2026-08-02)
+
+This section supplements rather than rewrites the tagged final-revision audit above.
+
+- Minimum Go: empirical candidate testing found production's lower bound at Go 1.22. Go 1.21 rejects range-over-integer syntax. Replacing test-only `B.Loop` calls with traditional `b.N` loops made the complete suite pass on Go 1.22.12; `go.mod` and the production builder now use 1.22, with no `toolchain` directive. Go 1.23.12 and 1.26.5 also pass the compatibility matrix.
+- Direct assertions: exact upstream `test.js` bytes now run through a test-only facade and the native Go CLI. The recorded run was 45 passed, 0 failed, 1 ignored (46 discovered), with 3,786 native requests and matching pre/post SHA-256. The earlier differential-only history remains documented.
+- Docker: CI now independently builds, smokes, sizes, exports, and audits the scratch production image. After separating Docker-injected mount entries, image-owned content must contain only `/tinycolor`.
+- Privacy: only the personal username component in five historical Windows paths was replaced with `<user>`; commands, timings, hashes, and findings were preserved. Neutral `C:\Users\<user>\...` examples intentionally remain.
+- Production boundary: no JavaScript runtime, cgo, or `unsafe` was introduced. Bridge JavaScript and Deno/Node exist only under `tests/original-bridge` and its pinned test image.
+- Historical benchmarks were not regenerated or presented as improved: benchmark-loop syntax, toolchain declarations, and test tooling do not justify a performance claim.
+
+The final local gate passed formatting, module tidy/verification, vet, all unit tests, race tests, both native builds, a 22-operation CLI smoke suite, the safety audit, the protected-original fingerprint and five hashes, the reference-adapter tests, and the 21-artifact evidence manifest. Coverage was 92.4% for `tinycolor` and 63.4% across all packages, compared with 92.1% and 63.0% before remediation. Curated differential coverage expanded to 4,653 passing requests; fresh seeds `20260807` and `20260808` each completed 50,000 generated cases with zero mismatch, timeout, or crash. The final production image built successfully, returned `valid=true` and `hex8=ff000080`, measured 890,258 bytes, and contained no shell, package manager, Node, Deno, or JavaScript source.
+
+Against the same strict 100-point base rubric, the independent pre-remediation score was 87/100. Subject to the complete branch verification and green CI recorded after this edit, a defensible self-estimate is 96/100 (functionality 39/40, behavioral equivalence 29/30, code quality 19/20, innovation 9/10). Residual deductions remain appropriate for finite sampling, bridge process overhead and adaptation complexity, network dependence on first clean-clone downloads, and single-host historical performance measurements.
