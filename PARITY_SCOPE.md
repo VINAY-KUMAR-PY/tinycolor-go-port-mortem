@@ -12,6 +12,21 @@ The differential contract covers parsing validity and detected format; alpha; RG
 
 Inputs include every CSS name and alias exported by the pinned reference in multiple case forms, every three-digit hexadecimal value, alpha-bearing hex, functional RGB/HSL/HSV forms, whitespace and case variants, boundary and out-of-range numbers, malformed strings, paired colors, readability thresholds, and deterministic generated combinations.
 
+## Fragile-region generation
+
+The opt-in differential mode `-mode fragile` re-targets four Go-port regressions recorded in
+[`differential/FIXED_MISMATCHES.md`](differential/FIXED_MISMATCHES.md): invalid-color modification reset,
+object-model percentage truncation, rounding immediately below and above half boundaries, and exponent-notation
+residue during repeated desaturation. The first four requests are the exact historical reproductions. Later requests
+systematically rotate through their immediate numeric neighborhoods, including adjacent decimal representations,
+percentage-object edges, small JSON numbers represented with exponent notation, invalid scientific-notation color
+strings, and nearby repeat/palette parameters.
+
+`-cases` sets the exact number of fragile requests and `-seed` deterministically rotates the neighborhood sweep;
+neither flag changes meaning for the existing `curated`, `generated`, or `combined` modes. Fragile mode is a focused
+regression search for this TinyColor port, not a generic floating-point oracle or a claim of universal coverage. It
+uses the unchanged comparator, tolerance, exclusions, adapters, and pinned reference.
+
 ## JSONL request and response schema
 
 Both adapters accept one JSON object per line. `op` is required. `input` is the primary string; optional fields are `other`, `amount`, `format`, `level`, `size`, `includeFallbackColors`, `gradientType`, `results`, `slices`, `repeat`, and `colors`. `repeat` is limited to 1–10,000. Negative palette counts and unsupported operations produce deterministic `invalid_request` errors. Malformed JSON and empty lines use `invalid_json` and `empty_request` without terminating later requests.

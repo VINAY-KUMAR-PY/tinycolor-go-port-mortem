@@ -118,6 +118,126 @@ func nextGeneratedCase(generator *splitMix64, seed uint64, index int, names []st
 	}
 }
 
+const (
+	fragileInvalidModification = "invalid-modification-reset"
+	fragileObjectPercentage    = "object-percentage-truncation"
+	fragileNearHalfRounding    = "near-half-rounding"
+	fragileExponentResidue     = "exponent-notation-residue"
+)
+
+func fragileCases(seed uint64, count int) []requestCase {
+	result := make([]requestCase, 0, count)
+	for index := 0; index < count; index++ {
+		result = append(result, nextFragileCase(seed, index))
+	}
+	return result
+}
+
+func nextFragileCase(seed uint64, index int) requestCase {
+	cycle := index / 4
+	var item requestCase
+	switch index % 4 {
+	case 0:
+		item = fragileInvalidModificationCase(seed, cycle)
+	case 1:
+		item = fragileObjectPercentageCase(seed, cycle)
+	case 2:
+		item = fragileNearHalfCase(seed, cycle)
+	default:
+		item = fragileExponentCase(seed, cycle)
+	}
+	item.ID = fmt.Sprintf("fragile-%d-%s-%09d", seed, item.Region, index)
+	item.Source = "fragile"
+	return item
+}
+
+func fragileInvalidModificationCase(seed uint64, cycle int) requestCase {
+	request := map[string]any{"op": "brighten", "input": "", "amount": 50.0}
+	if cycle > 0 {
+		inputs := []string{"", " ", "#", "not-a-colour", "rgb()"}
+		operations := []string{"brighten", "lighten", "darken", "saturate", "desaturate"}
+		amounts := []float64{49.99999999999999, 50, 50.00000000000001, -1e-12, 0, 1e-12}
+		repeats := []int{1, 2, 3, 25}
+		request["input"] = inputs[fragileIndex(seed, cycle, 0x11, len(inputs))]
+		request["op"] = operations[fragileIndex(seed, cycle, 0x12, len(operations))]
+		request["amount"] = amounts[fragileIndex(seed, cycle, 0x13, len(amounts))]
+		if repeat := repeats[fragileIndex(seed, cycle, 0x14, len(repeats))]; repeat > 1 {
+			request["repeat"] = repeat
+		}
+	}
+	return requestCase{Class: "invalid", Region: fragileInvalidModification, Request: request}
+}
+
+func fragileObjectPercentageCase(seed uint64, cycle int) requestCase {
+	request := map[string]any{
+		"op": "analogous", "input": "hsl(838, -2.07%, 6.91%)", "results": 12, "slices": 12,
+	}
+	if cycle > 0 {
+		hues := []string{"837.9999999999999", "838", "838.0000000000001"}
+		saturations := []string{"-2.070000000000001", "-2.07", "-2.069999999999999"}
+		lightnesses := []string{"6.909999999999999", "6.91", "6.910000000000001"}
+		request["input"] = fmt.Sprintf("hsl(%s, %s%%, %s%%)",
+			hues[fragileIndex(seed, cycle, 0x21, len(hues))],
+			saturations[fragileIndex(seed, cycle, 0x22, len(saturations))],
+			lightnesses[fragileIndex(seed, cycle, 0x23, len(lightnesses))])
+		request["results"] = []int{11, 12, 13}[fragileIndex(seed, cycle, 0x24, 3)]
+		request["slices"] = []int{11, 12, 13}[fragileIndex(seed, cycle, 0x25, 3)]
+	}
+	return requestCase{Class: "valid", Region: fragileObjectPercentage, Request: request}
+}
+
+func fragileNearHalfCase(seed uint64, cycle int) requestCase {
+	request := map[string]any{
+		"op": "analogous", "input": "rgb(102.00%, -1.00%, -12.50%)", "results": 3, "slices": 12,
+	}
+	if cycle > 0 && cycle%2 == 1 {
+		values := []string{"0.49999999999999994", "0.5", "0.5000000000000001"}
+		request = map[string]any{
+			"op": "inspect",
+			"input": fmt.Sprintf("rgb(%s%%, %s%%, %s%%)",
+				values[fragileIndex(seed, cycle, 0x31, len(values))],
+				values[fragileIndex(seed, cycle, 0x32, len(values))],
+				values[fragileIndex(seed, cycle, 0x33, len(values))]),
+			"format": "prgb",
+		}
+	} else if cycle > 0 {
+		reds := []string{"101.99999999999999", "102.00", "102.00000000000001"}
+		greens := []string{"-1.00000000000001", "-1.00", "-0.99999999999999"}
+		blues := []string{"-12.50000000000001", "-12.50", "-12.49999999999999"}
+		request["input"] = fmt.Sprintf("rgb(%s%%, %s%%, %s%%)",
+			reds[fragileIndex(seed, cycle, 0x34, len(reds))],
+			greens[fragileIndex(seed, cycle, 0x35, len(greens))],
+			blues[fragileIndex(seed, cycle, 0x36, len(blues))])
+		request["results"] = []int{2, 3, 4}[fragileIndex(seed, cycle, 0x37, 3)]
+		request["slices"] = []int{11, 12, 13}[fragileIndex(seed, cycle, 0x38, 3)]
+	}
+	return requestCase{Class: "valid", Region: fragileNearHalfRounding, Request: request}
+}
+
+func fragileExponentCase(seed uint64, cycle int) requestCase {
+	request := map[string]any{
+		"op": "desaturate", "input": "DARKMAGENTA", "amount": 50.0, "repeat": 2,
+	}
+	class := "valid"
+	if cycle > 0 && cycle%4 == 3 {
+		request = map[string]any{"op": "inspect", "input": "rgb(1e-12, 0, 0)", "format": "rgb"}
+		class = "invalid"
+	} else if cycle > 0 {
+		inputs := []string{"DARKMAGENTA", "darkmagenta", "magenta", "#8b008b"}
+		amounts := []float64{49.99999999999999, 50, 50.00000000000001, 9.999999999999998e-13, 1e-12, 1.0000000000000002e-12}
+		repeats := []int{2, 3, 4, 25}
+		request["input"] = inputs[fragileIndex(seed, cycle, 0x41, len(inputs))]
+		request["amount"] = amounts[fragileIndex(seed, cycle, 0x42, len(amounts))]
+		request["repeat"] = repeats[fragileIndex(seed, cycle, 0x43, len(repeats))]
+	}
+	return requestCase{Class: class, Region: fragileExponentResidue, Request: request}
+}
+
+func fragileIndex(seed uint64, cycle int, salt uint64, width int) int {
+	generator := splitMix64{state: seed ^ salt}
+	return (cycle + generator.integer(width)) % width
+}
+
 func generatedInput(generator *splitMix64, index int, names []string) (string, string) {
 	invalid := []string{
 		"", " ", "#", "#12", "#12345", "#xyz", "rgb()", "rgb(1,2)", "rgb(1,2,three)",

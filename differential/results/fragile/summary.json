@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "startedUtc": "2026-08-03T03:08:22.245108992Z",
+  "finishedUtc": "2026-08-03T03:08:26.70603595Z",
+  "durationSeconds": 4.460926922,
+  "seed": 20260803,
+  "mode": "fragile",
+  "curatedPlanned": 0,
+  "generatedPlanned": 4096,
+  "curatedCompleted": 0,
+  "generatedCompleted": 4096,
+  "validClassCompleted": 2816,
+  "invalidClassCompleted": 1280,
+  "probeRequests": 0,
+  "operationCounts": {
+    "analogous": 1536,
+    "brighten": 205,
+    "darken": 205,
+    "desaturate": 972,
+    "inspect": 768,
+    "lighten": 205,
+    "saturate": 205
+  },
+  "fragileRegionCounts": {
+    "exponent-notation-residue": 1024,
+    "invalid-modification-reset": 1024,
+    "near-half-rounding": 1024,
+    "object-percentage-truncation": 1024
+  },
+  "mismatches": [],
+  "mismatchCategories": {},
+  "mismatchSignatures": {},
+  "timeouts": 0,
+  "crashes": 0,
+  "malformedResponses": 0,
+  "stoppedEarly": false,
+  "floatTolerance": 1e-12,
+  "reference": {
+    "repository": "https://github.com/bgrins/TinyColor",
+    "commit": "b49018c9f2dbca313d80d7a4dad25e26143cfe01",
+    "path": "tinycolor.js",
+    "rawUrl": "https://raw.githubusercontent.com/bgrins/TinyColor/b49018c9f2dbca313d80d7a4dad25e26143cfe01/tinycolor.js",
+    "sha256": "26f14ff1a19408d33c6c44f5f9d6d866ed335ddf6b0ef49d6ff41d485462fb0f",
+    "size": 37520,
+    "license": "MIT",
+    "localSnapshot": "../original-tinycolor/tinycolor.js"
+  },
+  "referencePath": ".cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js",
+  "targetPath": "bin/tinycolor",
+  "gitCommit": "7c19783a0691810ab1af515ccdf70e1e3f4e07a0",
+  "goVersion": "go version go1.26.5 linux/amd64",
+  "nodeVersion": "v24.17.0"
+}

@@ -18,6 +18,29 @@ GitHub Actions workflow run [30743884350](https://github.com/VINAY-KUMAR-PY/tiny
 |---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [deep/summary.json](differential/results/deep/summary.json) | 2026-08-02 | 30743884350 | combined | 4653 | 200000 | 204653 | 0 | 0 | 0 | 0 | 70.281 |
 
+## Fragile-region regression evidence
+
+The opt-in `fragile` generator starts with the exact four historical Phase 2 reproductions, then deterministically
+sweeps nearby invalid-modification, object-percentage, half-rounding, and exponent-notation inputs. It is additive:
+existing `curated`, `generated`, and `combined` invocations retain their prior generation behavior and comparison
+policy.
+
+| Evidence | Date (UTC) | Seed | Cases | Per fragile region | Mismatches | Timeouts | Crashes | Malformed | Duration (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [fragile/summary.json](differential/results/fragile/summary.json) | 2026-08-03 | 20260803 | 4096 | 1024 | 0 | 0 | 0 | 0 | 4.461 |
+
+```sh
+./bin/differential --seed 20260803 --cases 4096 \
+  --corpus differential/corpus/curated.json \
+  --results differential/results/tmp/fragile \
+  --max-mismatches 1 --timeout 2s \
+  --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js \
+  --target bin/tinycolor --mode fragile --verbose
+```
+
+This run found no new upstream TinyColor defect and no Go-port regression. It exercises neighborhoods around prior
+Go-port fixes; it does not change Bug Catcher eligibility or reclassify those historical port mismatches.
+
 ## Historical Phase 2 executed runs
 
 | Evidence | Seed | Mode | Curated | Generated | Mismatches | Duration (s) |
@@ -86,6 +109,8 @@ The equivalent complete Windows and POSIX container flows are `scripts/reproduce
 | `differential/results/seed-20260805-summary.json` | 1797 | `7a63a4d98c57cbe24881fb79acb939939e1b5159ef699f53fd099af4d51b5c65` |
 | `differential/results/seed-20260805-summary.md` | 1035 | `3cf25907b8246ed09fef2230137a28787ee2d40003ac7d2b47ec86e38559ab14` |
 | `differential/results/deep/summary.json` | 1846 | `d4e51e352681942c26d6f69ce13e8ddd795b132130287b295af464beeb8a3c80` |
+| `differential/results/fragile/summary.json` | 1670 | `382f51a9a57307d25abc3184dd00542cf029d567612872d7c39ec8ea875b8016` |
+| `differential/results/fragile/summary.md` | 941 | `79f2cc98f018b8a1377576bfcd10ee8cced592632835072882034817b07b4778` |
 
 No per-request JSONL was retained for passing final runs. Locally retained discovery mismatch evidence is ignored; the runner records path, size, and SHA-256 whenever such evidence is produced.
 
