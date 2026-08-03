@@ -78,10 +78,9 @@ Curated result: 4,651 requests, 0 mismatches/timeouts/crashes/malformed response
 
 ## Production Docker path
 
-The latest CI-produced image metadata, downloaded from GitHub Actions workflow run
-[30743884350](https://github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem/actions/runs/30743884350), is committed at
+The current image metadata was regenerated at HEAD with the same verifier used by CI and is committed at
 [`bench/results/production-image-metadata.json`](bench/results/production-image-metadata.json). It records the source
-commit, image ID and SHA-256, platform, image size, and the size and SHA-256 of a `docker image save` archive. To
+commit, image ID and SHA-256, platform, stable uncompressed `/tinycolor` payload size, and the size and SHA-256 of a `docker image save` archive. To
 rebuild the production image, repeat the CI smoke and runtime-content audits, and emit the same JSON schema in one
 command from a POSIX shell:
 
@@ -106,7 +105,7 @@ docker build -t tinycolor-go-port-mortem:evaluator .
 docker image inspect tinycolor-go-port-mortem:evaluator --format '{{.Size}}'
 ```
 
-Build exited 0 in 9.861 s. Both requests exited 0 and returned JSON from the native CLI; the filter included `GradientType = 1`. The recorded clean-clone image size was 1,047,061 bytes. The final image is `scratch` plus `/tinycolor`; it contains no shell, Node binary, JavaScript source, or downloaded reference.
+Build exited 0 in 9.861 s. Both requests exited 0 and returned JSON from the native CLI; the filter included `GradientType = 1`. The 1,047,061-byte `docker image inspect .Size` result was a historical 2026-08-01 clean-clone measurement and is storage-driver-dependent. The reconciled cross-environment metric is the stripped, uncompressed `/tinycolor` payload: 1,990,808 bytes at HEAD. The final image is `scratch` plus `/tinycolor`; it contains no shell, Node binary, JavaScript source, or downloaded reference.
 
 ## Reproduction conclusion
 
@@ -138,4 +137,4 @@ printf '%s\n' '{"op":"inspect","input":"#ff000080"}' | docker run --rm -i tinyco
 
 The bridge downloads only commit-pinned `test.js` when the protected sibling is absent, verifies SHA-256 `d3ee551300d47843198f1156f73d3904ca37e8625999977faa06f0825a1e72ec`, runs the unchanged assertions, verifies both hashes again, reports its native-call count, and removes the temporary workspace.
 
-Final remediation verification used official Go 1.22.12 and Go 1.26.5 containers. Both lanes passed module download, formatting, vet, all tests, and both command builds. On Go 1.26.5, race testing passed and coverage was 92.4% for `tinycolor` and 63.4% repository-wide. The unchanged bridge reported 45 passed, 0 failed, 1 ignored, 3,786 delegated calls, and matching pre/post hashes. The curated run recorded 4,653 requests in [`seed-20260806-summary.json`](differential/results/seed-20260806-summary.json); generated [`seed-20260807-summary.json`](differential/results/seed-20260807-summary.json) and [`seed-20260808-summary.json`](differential/results/seed-20260808-summary.json) each record 50,000 requests, all with zero mismatch, timeout, or crash. The production Docker image built and smoked successfully, measured 890,258 bytes, and its only image-owned file was `/tinycolor`; the export audit separately ignored only Docker-injected device and host-network mount entries.
+Final remediation verification used official Go 1.22.12 and Go 1.26.5 containers. Both lanes passed module download, formatting, vet, all tests, and both command builds. At the reconciled HEAD, race testing passed and coverage was 92.4% for `tinycolor` and 64.7% repository-wide. The unchanged bridge reported 45 passed, 0 failed, 1 ignored, 3,786 delegated calls, and matching pre/post hashes. The eight committed differential summaries contain 559,306 requests; including the separately reported deep and fragile campaigns, the grand total is 768,055. All record zero mismatch, timeout, crash, or malformed response. The production Docker image built and smoked successfully; its stripped, uncompressed `/tinycolor` payload measured 1,990,808 bytes and was its only image-owned file. The export audit separately ignored only Docker-injected device and host-network mount entries.

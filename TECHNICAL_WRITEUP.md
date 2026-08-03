@@ -38,7 +38,7 @@ The downloaded JavaScript remains in ignored cache storage. It is never linked i
 
 A native Go coordinator launches two persistent processes: the test-only Node reference adapter and the Go JSONL CLI. It sends an identical request to each and reads one structured response with a per-response deadline. Process exit, timeout, missing output, malformed JSON, and semantic mismatch have distinct counters. Child processes are explicitly terminated and waited during timeout and shutdown.
 
-The curated configuration expands to 4,651 requests. It includes all 149 exported CSS names in multiple case forms, every 4,096 three-digit hex value, and reviewed parsing, alpha, malformed, formatting, filter, readability, operation, palette, and regression boundaries. A repository-defined SplitMix64 stream generates additional cases so a seed has the same meaning across Go versions and platforms.
+The current curated configuration expands to 4,653 requests. It includes all 149 exported CSS names in multiple case forms, every 4,096 three-digit hex value, and reviewed parsing, alpha, malformed, formatting, filter, readability, operation, palette, and regression boundaries. A repository-defined SplitMix64 stream generates additional cases so a seed has the same meaning across Go versions and platforms.
 
 Comparison is intentionally strict. Visible strings, names, validity, format, error codes, booleans, rounded channels, object keys, array length, and palette ordering must match exactly. Finite HSL, HSV, alpha, and luminance fields use combined absolute and relative tolerance `1e-12`. Only two representational schema normalizations are permitted: JavaScript false format becomes an empty string, and false name becomes JSON null. Error message prose is diagnostic; stable error codes remain exact.
 
@@ -58,7 +58,7 @@ The fifth appeared in decimal HSV/HSL parsing during the internal self-audit. Ti
 
 An early curated `polyad(5)` mismatch was different: the pinned public JavaScript prototype exposes only triad and tetrad, so comparing it to the Go extension was a harness-scope error. It was removed from parity claims and documented rather than mislabeled as an upstream or port defect.
 
-After restarting the affected campaigns, five deterministic runs completed 454,651 requests—4,651 curated and 450,000 generated—with zero unexpected mismatches, crashes, timeouts, or malformed responses. This is strong evidence inside the comparison contract, not a proof for every string or runtime state.
+The historical Phase 2 campaigns first completed 454,651 requests. After the 2026-08-03 reconciliation reran every committed summary at HEAD, eight deterministic runs contain 559,306 requests—9,306 curated and 550,000 generated—and the separately reported deep and fragile campaigns bring the grand total to 768,055. Every subtotal has zero unexpected mismatches, crashes, timeouts, or malformed responses. This is strong evidence inside the comparison contract, not a proof for every string or runtime state.
 
 ## Fuzzing beyond the reference corpus
 
@@ -72,7 +72,7 @@ Performance is reported as evidence, not parity. In-process Go benchmarks and eq
 
 Persistent JSONL measurements keep each adapter alive and exclude process startup. A new operational tool uses the same 16-request mix, 1,000 warm-up requests per fresh process, 5,000 sequential measured requests, and five repetitions. It records per-request p50, p90, p95, p99, and maximum latency plus per-repetition throughput. Separate 20-run startup measurements span spawn through the first complete response. RSS comes from Linux `/proc/<pid>/status` after warm-up and measurement; executable and Docker image sizes are measured directly.
 
-On the recorded Docker Desktop laptop environment, the Go adapter showed 30.515 ms median startup, 79.846 µs median request latency, 9,354 requests/s median throughput, and 8.79 MiB peak RSS. The Node reference measured 68.669 ms, 110.275 µs, 7,602 requests/s, and 63.07 MiB. The unstripped Go benchmark binary was 3,508,392 bytes and the stripped scratch image was 1,047,052 bytes. Scheduler load, JIT warm-up, garbage collection, thermal state, and virtualization all limit generalization.
+On the historical 2026-08-01 Docker Desktop laptop run, the Go adapter showed 30.515 ms median startup, 79.846 µs median request latency, 9,354 requests/s median throughput, and 8.79 MiB peak RSS. The Node reference measured 68.669 ms, 110.275 µs, 7,602 requests/s, and 63.07 MiB. The unstripped Go benchmark binary was 3,508,392 bytes. At the reconciled HEAD, the stripped scratch image's stable, uncompressed `/tinycolor` payload is 1,990,808 bytes; compressed Docker store sizes are not used as the cross-environment metric. Scheduler load, JIT warm-up, garbage collection, thermal state, and virtualization all limit generalization.
 
 ## Lessons and reproducibility
 

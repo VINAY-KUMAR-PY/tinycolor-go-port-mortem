@@ -5,10 +5,10 @@
 - Completed: 50000 (0 curated, 50000 generated)
 - Intended input classes: 43627 valid, 6373 invalid
 - Mismatches: 0; timeouts: 0; crashes: 0; malformed responses: 0
-- Duration: 20.918 seconds
+- Duration: 19.985 seconds
 - Float tolerance: 1e-12 absolute/relative
 - Reference: `https://github.com/bgrins/TinyColor` at `b49018c9f2dbca313d80d7a4dad25e26143cfe01` (`26f14ff1a19408d33c6c44f5f9d6d866ed335ddf6b0ef49d6ff41d485462fb0f`)
-- Go commit: `0ab64093ad73bacbc956720c450045e6cd4483cd`
+- Go commit: `1b72a3d5123ea904f542bdc9eb317d51e9c9c01d`
 
 ## Operation counts
 

@@ -130,7 +130,7 @@
 - Decision: combine a human-reviewed corpus configuration (including complete CSS-name and hex3 expansions) with a repository-defined SplitMix64 generator. Compare strings, validity, formats, errors, lengths, and ordering exactly; compare finite floats at `1e-12` absolute/relative tolerance.
 - Rationale: every request is reproducible from evidence, the committed corpus stays reviewable, and observable differences cannot be normalized away.
 - Consequences: error message prose and two schema-only false-value representations are excluded as documented; mismatches receive stable signatures, three probes, minimization, and promotion to regression cases after a real fix.
-- Verification evidence: 454,651 final requests across five seeds completed with zero remaining mismatches; fixed mismatches are retained in `differential/FIXED_MISMATCHES.md` and curated regression cases.
+- Verification evidence: the historical Phase 2 campaign completed 454,651 requests across five seeds with zero remaining mismatches; the reconciled current totals are reported separately in `DIFFERENTIAL_REPORT.md`. Fixed mismatches are retained in `differential/FIXED_MISMATCHES.md` and curated regression cases.
 
 ## 13. Hash-gated unchanged-test bridge through the native CLI
 

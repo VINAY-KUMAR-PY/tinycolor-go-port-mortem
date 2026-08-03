@@ -16,6 +16,8 @@ const reference = JSON.parse(fs.readFileSync(path.join(results, 'reference.json'
 const cli = JSON.parse(fs.readFileSync(path.join(results, 'cli-throughput.json'), 'utf8'));
 const operationalPath = path.join(results, 'operational.json');
 const operational = fs.existsSync(operationalPath) ? JSON.parse(fs.readFileSync(operationalPath, 'utf8')) : null;
+const productionImagePath = path.join(results, 'production-image-metadata.json');
+const productionImage = fs.existsSync(productionImagePath) ? JSON.parse(fs.readFileSync(productionImagePath, 'utf8')) : null;
 const goByName = new Map(go.results.map((item) => [item.name, item]));
 const referenceByName = new Map(reference.results.map((item) => [item.name, item]));
 const names = [...new Set([...goByName.keys(), ...referenceByName.keys()])].sort();
@@ -50,7 +52,11 @@ if (operational) {
     const rate = throughput(item);
     markdown += `| ${item.label} | ${start.min.toFixed(3)} / ${start.median.toFixed(3)} / ${start.p95.toFixed(3)} / ${start.max.toFixed(3)} | ${delay.median.toFixed(3)} / ${delay.p90.toFixed(3)} / ${delay.p95.toFixed(3)} / ${delay.p99.toFixed(3)} / ${delay.max.toFixed(3)} | ${rate.min.toFixed(0)} / ${rate.median.toFixed(0)} / ${rate.max.toFixed(0)} | ${mib(item.persistent.representativeRssBytes)} / ${mib(item.persistent.peakRssBytes)} |\n`;
   }
-  markdown += `\nThe measured native binary was ${operational.binary.sizeBytes.toLocaleString('en-US')} bytes. The production Docker image was ${operational.productionDockerImage.sizeBytes == null ? 'not available' : `${operational.productionDockerImage.sizeBytes.toLocaleString('en-US')} bytes`} using \`${operational.productionDockerImage.method}\`. RSS is ${operational.rssMethod}. Individual startup samples, per-request latencies, per-repetition throughput, and memory readings are retained in [bench/results/operational.json](bench/results/operational.json).\n\n`;
+  markdown += `\nThe measured native binary was ${operational.binary.sizeBytes.toLocaleString('en-US')} bytes in the historical ${operational.generatedUtc.slice(0, 10)} operational run. `;
+  if (productionImage) {
+    markdown += `At source commit \`${productionImage.sourceCommit}\`, the stripped production image's uncompressed \`/tinycolor\` payload was ${productionImage.image.sizeBytes.toLocaleString('en-US')} bytes; this payload definition is stable across Docker storage drivers, whose compressed \`docker image inspect .Size\` values can differ. `;
+  }
+  markdown += `RSS is ${operational.rssMethod}. Individual startup samples, per-request latencies, per-repetition throughput, and memory readings are retained in [bench/results/operational.json](bench/results/operational.json); current image metadata is retained in [bench/results/production-image-metadata.json](bench/results/production-image-metadata.json).\n\n`;
 }
 markdown += '## Commands and artifacts\n\n```sh\ngo test ./bench -run "^$" -bench . -benchmem -count 5\nnode bench/reference_benchmark.cjs --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js --output bench/results/reference.json\nnode bench/cli_benchmark.cjs --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js --target bin/tinycolor --output bench/results/cli-throughput.json\nmake operational-metrics\nnode scripts/verify-evidence-manifest.cjs\n```\n\n';
 markdown += `Machine-readable evidence is committed under [bench/results](bench/results). The ignored raw Go benchmark text had size ${go.rawEvidence.size.toLocaleString('en-US')} bytes and SHA-256 \`${go.rawEvidence.sha256}\`; parsed JSON retains every sample, iteration count, allocation result, and summary statistic.\n\n`;

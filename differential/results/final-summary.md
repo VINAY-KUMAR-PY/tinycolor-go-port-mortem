@@ -2,13 +2,13 @@
 
 - Result: **PASS**
 - Mode: `combined`
-- Completed: 254651 (4651 curated, 250000 generated)
-- Intended input classes: 222762 valid, 31889 invalid
+- Completed: 254653 (4653 curated, 250000 generated)
+- Intended input classes: 222764 valid, 31889 invalid
 - Mismatches: 0; timeouts: 0; crashes: 0; malformed responses: 0
-- Duration: 105.568 seconds
+- Duration: 102.706 seconds
 - Float tolerance: 1e-12 absolute/relative
 - Reference: `https://github.com/bgrins/TinyColor` at `b49018c9f2dbca313d80d7a4dad25e26143cfe01` (`26f14ff1a19408d33c6c44f5f9d6d866ed335ddf6b0ef49d6ff41d485462fb0f`)
-- Go commit: `0ab64093ad73bacbc956720c450045e6cd4483cd`
+- Go commit: `1b72a3d5123ea904f542bdc9eb317d51e9c9c01d`
 
 ## Operation counts
 
@@ -20,9 +20,9 @@
 | `darken` | 12501 |
 | `desaturate` | 12502 |
 | `doesNotExist` | 1 |
-| `filter` | 12503 |
+| `filter` | 12504 |
 | `greyscale` | 12501 |
-| `inspect` | 17107 |
+| `inspect` | 17108 |
 | `isReadable` | 12503 |
 | `lighten` | 12504 |
 | `mix` | 12506 |

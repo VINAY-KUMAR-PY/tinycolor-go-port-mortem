@@ -44,7 +44,7 @@ printf '%s\n' "$smoke_response" >&2
 printf '%s\n' "$smoke_response" | grep -F '"valid":true' >/dev/null
 printf '%s\n' "$smoke_response" | grep -F '"hex8":"ff000080"' >/dev/null
 
-image_size_bytes=$(docker image inspect "$image_reference" --format '{{.Size}}')
+docker_inspect_size_bytes=$(docker image inspect "$image_reference" --format '{{.Size}}')
 image_id=$(docker image inspect "$image_reference" --format '{{.Id}}')
 image_sha256=${image_id#sha256:}
 image_platform=$(docker image inspect "$image_reference" --format '{{.Os}}/{{.Architecture}}')
@@ -56,6 +56,7 @@ grep -Ev '^(\.dockerenv|dev(/.*)?|etc/|etc/(hostname|hosts|mtab|resolv\.conf)|pr
   "$temporary_directory/production-container-contents.txt" > "$temporary_directory/production-image-contents.txt"
 test "$(wc -l < "$temporary_directory/production-image-contents.txt")" -eq 1
 grep -Fx 'tinycolor' "$temporary_directory/production-image-contents.txt" >/dev/null
+image_size_bytes=$(tar -xOf "$temporary_directory/production-container.tar" tinycolor | wc -c | tr -d ' ')
 
 for forbidden in /bin/sh /bin/node /usr/local/bin/node /deno /usr/local/bin/deno /sbin/apk /usr/bin/apt /usr/bin/apt-get /usr/bin/npm; do
   if MSYS_NO_PATHCONV=1 docker run --rm --entrypoint "$forbidden" "$image_reference" --version >/dev/null 2>&1; then
@@ -85,9 +86,10 @@ if ! printf '%s\n' "$archive_sha256" | grep -Eq '^[0-9a-f]{64}$'; then
   exit 1
 fi
 case "$image_size_bytes" in *[!0-9]*|'') printf 'unexpected image size: %s\n' "$image_size_bytes" >&2; exit 1 ;; esac
+case "$docker_inspect_size_bytes" in *[!0-9]*|'') printf 'unexpected Docker inspect size: %s\n' "$docker_inspect_size_bytes" >&2; exit 1 ;; esac
 case "$archive_size_bytes" in *[!0-9]*|'') printf 'unexpected archive size: %s\n' "$archive_size_bytes" >&2; exit 1 ;; esac
-if [ "$image_size_bytes" -eq 0 ] || [ "$archive_size_bytes" -eq 0 ]; then
-  printf 'Docker image and archive sizes must be positive\n' >&2
+if [ "$image_size_bytes" -eq 0 ] || [ "$docker_inspect_size_bytes" -eq 0 ] || [ "$archive_size_bytes" -eq 0 ]; then
+  printf 'Docker payload, inspect, and archive sizes must be positive\n' >&2
   exit 1
 fi
 
@@ -100,6 +102,8 @@ if [ -n "$evidence_directory" ]; then
   {
     printf 'smoke_response=%s\n' "$smoke_response"
     printf 'image_size_bytes=%s\n' "$image_size_bytes"
+    printf 'image_size_basis=uncompressed_/tinycolor_payload\n'
+    printf 'docker_inspect_size_bytes=%s\n' "$docker_inspect_size_bytes"
     printf 'image_id=%s\n' "$image_id"
     printf 'image_sha256=%s\n' "$image_sha256"
     printf 'saved_archive_size_bytes=%s\n' "$archive_size_bytes"
@@ -119,6 +123,7 @@ printf '    "reference": "%s",\n' "$image_reference"
 printf '    "id": "%s",\n' "$image_id"
 printf '    "sha256": "%s",\n' "$image_sha256"
 printf '    "platform": "%s",\n' "$image_platform"
+printf '    "sizeBasis": "uncompressed-/tinycolor-payload",\n'
 printf '    "sizeBytes": %s\n' "$image_size_bytes"
 printf '  },\n'
 printf '  "savedArchive": {\n'

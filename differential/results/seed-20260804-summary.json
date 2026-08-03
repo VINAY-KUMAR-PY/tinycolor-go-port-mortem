@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "startedUtc": "2026-08-01T13:45:15.517685597Z",
-  "finishedUtc": "2026-08-01T13:45:36.433931109Z",
-  "durationSeconds": 20.918152825,
+  "startedUtc": "2026-08-03T04:29:00.281577962Z",
+  "finishedUtc": "2026-08-03T04:29:20.264595609Z",
+  "durationSeconds": 19.984559035,
   "seed": 20260804,
   "mode": "generated",
   "curatedPlanned": 0,
@@ -52,9 +52,9 @@
     "license": "MIT",
     "localSnapshot": "../original-tinycolor/tinycolor.js"
   },
-  "referencePath": "/work/.cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js",
+  "referencePath": ".cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js",
   "targetPath": "bin/tinycolor",
-  "gitCommit": "0ab64093ad73bacbc956720c450045e6cd4483cd",
+  "gitCommit": "1b72a3d5123ea904f542bdc9eb317d51e9c9c01d",
   "goVersion": "go version go1.26.5 linux/amd64",
   "nodeVersion": "v24.17.0"
 }

@@ -46,10 +46,16 @@ const optionalSummary = (name) => {
 };
 const deep = optionalSummary('deep/summary.json');
 const fragile = optionalSummary('fragile/summary.json');
+const optionalCompleted = (summary) => summary ? summary.curatedCompleted + summary.generatedCompleted : 0;
+const supplementalCompleted = optionalCompleted(deep) + optionalCompleted(fragile);
+const grandCompleted = totalCompleted + supplementalCompleted;
 
 let markdown = '# Differential parity report\n\n';
 markdown += `Result: **${totalMismatches === 0 && totalTimeouts === 0 && totalCrashes === 0 && totalMalformed === 0 ? 'PASS' : 'FAIL'}**. `;
 markdown += `Across ${summaries.length} committed deterministic runs, ${totalCompleted.toLocaleString('en-US')} requests completed under the documented comparison policy with ${totalMismatches} mismatches, ${totalTimeouts} timeouts, ${totalCrashes} crashes, and ${totalMalformed} malformed adapter responses.\n\n`;
+if (supplementalCompleted > 0) {
+  markdown += `The separately committed opt-in deep and fragile campaigns add ${supplementalCompleted.toLocaleString('en-US')} requests, bringing the grand differential-evidence total to ${grandCompleted.toLocaleString('en-US')} requests. These additive campaigns are reported separately below so the ${totalCompleted.toLocaleString('en-US')}-request ${summaries.length}-run subtotal remains reproducible and unambiguous.\n\n`;
+}
 markdown += `The reference was TinyColor commit \`${final.reference.commit}\`, file \`${final.reference.path}\`, size ${final.reference.size.toLocaleString('en-US')} bytes, SHA-256 \`${final.reference.sha256}\`. It was copied from the matching protected sibling snapshot into ignored cache storage after size/hash verification; CI uses only the manifest's exact commit URL and applies the same gates. The tested working tree began at Go commit \`${final.gitCommit}\`; the Phase 2 commit and pushed CI result are reported separately because evidence must be generated before committing.\n\n`;
 markdown += '## Harness architecture and policy\n\n';
 markdown += 'A native Go coordinator keeps two persistent child processes alive: the test-only Node adapter calls the verified original TinyColor methods directly, while the native Go JSONL CLI executes the port. Each deterministic request is sent unchanged to both. Per-response deadlines detect hangs; process exits, missing lines, and malformed JSON have distinct counters. A mismatch receives a path/category signature, three reproduction probes, deterministic string minimization, and ignored raw evidence with size and SHA-256. Duplicate signatures are grouped.\n\n';

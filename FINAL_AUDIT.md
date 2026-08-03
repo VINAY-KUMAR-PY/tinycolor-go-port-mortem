@@ -1,12 +1,12 @@
 # Final compliance audit
 
-Audit date: 2026-08-01. Behavioral authority: TinyColor commit `b49018c9f2dbca313d80d7a4dad25e26143cfe01`. The protected original's expected fingerprint is `a45cdee6bb957c3a9d9519f74efb821f452934cd186b43d25bf33263bbd65b41`.
+Audit date: 2026-08-03 evidence reconciliation (original release audit: 2026-08-01). Behavioral authority: TinyColor commit `b49018c9f2dbca313d80d7a4dad25e26143cfe01`. The protected original's expected fingerprint is `a45cdee6bb957c3a9d9519f74efb821f452934cd186b43d25bf33263bbd65b41`.
 
 Statuses mean: **PASS** is satisfied with reproducible evidence; **PARTIAL** is deliberately scoped or has residual risk; **NOT APPLICABLE** does not apply to this port; **FAIL** is unsatisfied. No passing corpus establishes universal equivalence.
 
 ## Final local verification snapshot
 
-The release gate ran in `golang:1.26.5-bookworm` on 2026-08-01 unless a command names another environment.
+The evidence-changing commands were rerun in their pinned environments at HEAD `1b72a3d5123ea904f542bdc9eb317d51e9c9c01d` on 2026-08-03. The final verification gate is repeated before the reconciliation commit.
 
 | Command or check | Result |
 |---|---|
@@ -15,17 +15,17 @@ The release gate ran in `golang:1.26.5-bookworm` on 2026-08-01 unless a command 
 | `go vet ./...` | PASS |
 | `go test ./...` | PASS, all six listed packages built or passed |
 | `go test -race ./...` | PASS |
-| `go test -coverprofile=coverage.out ./...` | PASS; `tinycolor` 92.1%, all packages 63.0% |
+| `go test -coverprofile=coverage.out ./...` | PASS; `tinycolor` 92.4%, all packages 64.7% |
 | native Linux and Windows CLI/differential builds | PASS |
 | CLI smoke | PASS, four requests and assertions |
 | PowerShell verification | PASS |
 | reference preparation and adapter self-test | PASS, exact 37,520-byte reference and three requests |
-| Phase 3 differential | PASS, 4,651 curated plus 10,000 generated, zero mismatch/timeout/crash |
+| differential evidence regeneration | PASS, 559,306 requests across eight committed runs; 768,055 including deep and fragile campaigns; zero mismatch/timeout/crash/malformed response |
 | parity and process-cleanup regressions | PASS |
 | Staticcheck 2026.1 | PASS |
-| production Docker build and smoke | PASS, 1,047,052-byte image |
+| production Docker build and smoke | PASS, 1,990,808-byte stripped, uncompressed `/tinycolor` payload |
 | operational metrics | PASS, five persistent repetitions and 20 startup samples per adapter |
-| evidence manifest verification | PASS, 21 artifacts |
+| evidence manifest verification | PASS, 31 artifacts |
 | original Deno 1.46.3 suite | PASS, 45 passed, 0 failed, 1 ignored |
 | original fingerprint and five test hashes after testing | PASS |
 
@@ -48,12 +48,12 @@ The release gate ran in `golang:1.26.5-bookworm` on 2026-08-01 unless a command 
 | Exact pinned reference | PASS | [differential/reference_manifest.json](differential/reference_manifest.json): commit, 37,520 bytes, SHA-256 | Upstream hosting availability can affect first download; a valid sibling snapshot is an optional alternative. |
 | Original tests preserved and run | PASS | [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md): 45 passed, 0 failed, 1 ignored | Upstream build is separately affected by its historical mutable dependency lock; tests still run. |
 | Original test hashes | PASS | [ORIGINAL_TEST_HASHES.sha256](ORIGINAL_TEST_HASHES.sha256); `node scripts/verify-original-integrity.cjs` | Any protected-source byte change fails the verifier. |
-| Curated corpus | PASS | [differential/corpus/curated.json](differential/corpus/curated.json); 4,651 expanded requests | Human curation cannot enumerate arbitrary strings. |
-| Deterministic generated requests | PASS | SplitMix64 generator; five committed summaries; 450,000 generated requests | Seeds cover a large but finite sample. |
+| Curated corpus | PASS | [differential/corpus/curated.json](differential/corpus/curated.json); 4,653 expanded requests per curated run | Human curation cannot enumerate arbitrary strings. |
+| Deterministic generated requests | PASS | SplitMix64 generator; eight committed summaries; 550,000 generated requests | Seeds cover a large but finite sample. |
 | Comparison policy is narrow and visible | PASS | [PARITY_SCOPE.md](PARITY_SCOPE.md); `internal/differential/compare.go` | Floating fields use justified `1e-12`; changing it requires review. |
 | Mismatch reproduction and minimization | PASS | `internal/differential/minimize.go`, runner tests, [FIXED_MISMATCHES.md](differential/FIXED_MISMATCHES.md) | Minimization is deterministic string reduction, not a globally minimal proof. |
-| Regressions preserve real fixes | PASS | Four named native tests plus four curated regression cases | Future fixes must follow the same promotion rule. |
-| Final evidence has no unexpected mismatch | PASS | 454,651 requests, 0 mismatch/timeout/crash/malformed response in [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) | Applies only to named operations, inputs, seeds, and policy. |
+| Regressions preserve real fixes | PASS | Five named native regressions plus curated regression cases | Future fixes must follow the same promotion rule. |
+| Final evidence has no unexpected mismatch | PASS | 559,306 requests across eight committed runs; 768,055 including separately reported deep and fragile campaigns; 0 mismatch/timeout/crash/malformed response in [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) | Applies only to named operations, inputs, seeds, and policy. |
 | Exact limitations and exclusions | PASS | [PARITY_SCOPE.md](PARITY_SCOPE.md), README section 10 | Dynamic object input, mutation identity, plugins, browser packaging, random output, and generic non-3/4 polyad are excluded. |
 | Universal equivalence | NOT APPLICABLE | No such claim is made | A mathematical proof is neither claimed nor supplied. |
 
@@ -73,9 +73,9 @@ The release gate ran in `golang:1.26.5-bookworm` on 2026-08-01 unless a command 
 | No mismatch suppression or broad tolerance | PASS | comparator tests; exact structural fields; only documented schema normalizations | Diagnostic error prose is deliberately excluded and stable codes are exact. |
 | No production network access | PASS | source review of `tinycolor` and `cmd/tinycolor`; standard imports | Test-only reference preparation uses HTTPS by design. |
 | Reproducible build | PASS | `go.mod`, `-trimpath`, zero third-party module requirements, Docker build | Go base-image tags are version pinned but their registry manifest can advance; image evidence records environment. |
-| Minimal CI permissions | PASS | `.github/workflows/ci.yml` has `contents: read` | Third-party actions are major-version tagged rather than commit-digest pinned. |
+| Minimal CI permissions and pinned actions | PASS | `.github/workflows/ci.yml` has `contents: read`; every action is pinned to a full commit SHA with its release tag documented in a comment | Revisit pins deliberately when updating actions. |
 | Hash-gated download fails closed | PASS | preparation scripts and adapter tests | Network TLS and GitHub availability remain external dependencies. |
-| Evidence hashes validate | PASS | `node scripts/verify-evidence-manifest.cjs`: 21 artifacts | Re-render manifest whenever committed evidence changes. |
+| Evidence hashes validate | PASS | `node scripts/verify-evidence-manifest.cjs`: 31 artifacts | Re-render manifest whenever committed evidence changes. |
 | Secrets and personal local paths absent | PASS | tracked-file secret/path scan | Historical [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md) preserves directory relationships with a neutral `<user>` placeholder; no credential is present. |
 | Dead code and critical placeholders absent | PASS | `go vet ./...`, static analysis, `rg 'TODO|FIXME|XXX|TBD'` review | Static analysis cannot prove all semantic reachability. |
 
@@ -97,8 +97,8 @@ The release gate ran in `golang:1.26.5-bookworm` on 2026-08-01 unless a command 
 | Category | Estimate | Reason for deduction |
 |---|---:|---|
 | Functionality | 38 / 40 | Broad documented TinyColor behavior is native, but dynamic JavaScript object/plugin/browser semantics and nondeterministic random output are intentionally not ported. |
-| Behavioral equivalence | 29 / 30 | Original tests and 454,651 deterministic differential requests are strong evidence, but finite testing cannot establish universal equivalence. |
-| Code quality | 19 / 20 | Standard-library-only design, high package coverage, race testing, CI, and Docker are strong; platform-specific host execution and major-tagged CI actions remain modest reproducibility risks. |
+| Behavioral equivalence | 29 / 30 | Original tests and 559,306 deterministic requests across the eight-run committed subtotal are strong evidence, but finite testing cannot establish universal equivalence. |
+| Code quality | 19 / 20 | Standard-library-only design, high package coverage, race testing, SHA-pinned CI actions, and Docker are strong; platform-specific host execution and the mutable Go base-image tag remain modest reproducibility risks. |
 | Innovation | 10 / 10 | The hash-gated reference, persistent differential coordinator, deterministic generator, minimizer, fuzz evidence, and manifest form an unusually complete resurrection workflow. |
 | **Base total** | **96 / 100** | Strict estimate; bonuses are excluded. |
 
@@ -119,6 +119,6 @@ This section supplements rather than rewrites the tagged final-revision audit ab
 - Production boundary: no JavaScript runtime, cgo, or `unsafe` was introduced. Bridge JavaScript and Deno/Node exist only under `tests/original-bridge` and its pinned test image.
 - Historical benchmarks were not regenerated or presented as improved: benchmark-loop syntax, toolchain declarations, and test tooling do not justify a performance claim.
 
-The final local gate passed formatting, module tidy/verification, vet, all unit tests, race tests, both native builds, a 22-operation CLI smoke suite, the safety audit, the protected-original fingerprint and five hashes, the reference-adapter tests, and the evidence manifest. Coverage was 92.4% for `tinycolor` and 63.4% across all packages, compared with 92.1% and 63.0% before remediation. The curated rerun completed 4,653 requests in [`seed-20260806-summary.json`](differential/results/seed-20260806-summary.json); generated [`seed-20260807-summary.json`](differential/results/seed-20260807-summary.json) and [`seed-20260808-summary.json`](differential/results/seed-20260808-summary.json) each record 50,000 cases, all with zero mismatch, timeout, or crash. The final production image built successfully, returned `valid=true` and `hex8=ff000080`, measured 890,258 bytes, and contained no shell, package manager, Node, Deno, or JavaScript source.
+The final local gate passed formatting, module tidy/verification, vet, all unit tests, race tests, both native builds, a 22-operation CLI smoke suite, the safety audit, the protected-original fingerprint and five hashes, the reference-adapter tests, and the 31-artifact evidence manifest. Coverage was 92.4% for `tinycolor` and 64.7% across all packages. The eight committed differential summaries contain 559,306 requests; the separately reported deep and fragile campaigns bring the grand total to 768,055. Every campaign records zero mismatch, timeout, crash, or malformed response. The final production image built successfully, returned `valid=true` and `hex8=ff000080`, and its stripped, uncompressed `/tinycolor` payload measured 1,990,808 bytes. Docker's compressed `.Size` is storage-driver-dependent and is retained only as diagnostic audit context; image-owned content contains no shell, package manager, Node, Deno, or JavaScript source.
 
 Against the same strict 100-point base rubric, the team's own self-assessed pre-remediation score was 87/100. Subject to the complete branch verification and green CI recorded after this edit, a defensible self-estimate is 96/100 (functionality 39/40, behavioral equivalence 29/30, code quality 19/20, innovation 9/10). Residual deductions remain appropriate for finite sampling, bridge process overhead and adaptation complexity, network dependence on first clean-clone downloads, and single-host historical performance measurements.

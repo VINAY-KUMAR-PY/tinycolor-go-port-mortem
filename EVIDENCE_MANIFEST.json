@@ -1,103 +1,103 @@
 {
   "schemaVersion": 1,
-  "generatedUtc": "2026-08-03T04:09:41.645Z",
+  "generatedUtc": "2026-08-03T04:37:17.711Z",
   "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
   "artifacts": [
     {
       "kind": "differential-summary",
       "path": "differential/results/final-summary.json",
-      "size": 1849,
-      "sha256": "d9496ba051318643a31ac1948203e6187d306fce1781ef3b7dca3703405972a4"
+      "size": 1844,
+      "sha256": "223cdd78865de020f5ea293fbd49dcbfc416ed7cb2bb76ea5dbf5bd78d41324e"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/final-summary.md",
       "size": 1085,
-      "sha256": "60425726c61cd5cb9009b3ea62945f0d79694132ec06c0a6acdd1f16e412421d"
+      "sha256": "bb44c068d219181cb0e3487d6d584d1bf53ea1ef6eeb81ec4888ea4defd30aaf"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260802-summary.json",
-      "size": 1797,
-      "sha256": "83774b578f082c2ff8139270b17df05c7b0eb0a67c97724e780f29978abbf619"
+      "size": 1791,
+      "sha256": "c19f4667e25c8cd835e1d7ff1c747a7e70186e75b4829ea59e7dea0c9b11accf"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260802-summary.md",
       "size": 1035,
-      "sha256": "b2f5d1ca12ca66dc0a870e045ca23f0b5d556bb8f72635d5274f1f2b127513b9"
+      "sha256": "aaa859ff4f0f1b35dd8d2a45dd76ecccaed3948e31e5d8fdc1941ec4b0ac777f"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260803-summary.json",
-      "size": 1797,
-      "sha256": "d32f93546feda1a7cdb31b20732186a8774ac473e19c48381839185c633a5c7a"
+      "size": 1791,
+      "sha256": "bcb0673688c32698a901e8d9d305dcc2226c77fa255e4ed419647aa4e336662f"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260803-summary.md",
       "size": 1035,
-      "sha256": "3a320ba3e89ebb1ccce54493ff097cd34972fa16ac8001842f498431f57cd2c6"
+      "sha256": "f0b0561718e994b2a5899036e93a2132130555a1a13fd167ab86680b29f8d9f8"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260804-summary.json",
-      "size": 1797,
-      "sha256": "030f45cad3e38969aab62cd88d1e2eff4d9d2a383188158b0659dead580ac4fc"
+      "size": 1791,
+      "sha256": "3fd2452c8d213b9fd33a45f6f7c094aa7ae0ce87a6d4141e727a6ed6606fed94"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260804-summary.md",
       "size": 1035,
-      "sha256": "bda168145fb5f6d094a3115e643637de846cc5a36537d0f6c600bd36ea2cb85b"
+      "sha256": "5f0a64b2c84d1dc2a9142a56dc63057e49be72de104fe8a69a6855f7bf2ed973"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260805-summary.json",
-      "size": 1797,
-      "sha256": "7a63a4d98c57cbe24881fb79acb939939e1b5159ef699f53fd099af4d51b5c65"
+      "size": 1791,
+      "sha256": "3987fbe1bf52798506cd4c4385cfc69ebee11226cecc783e99ec3f527190a91c"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260805-summary.md",
       "size": 1035,
-      "sha256": "3cf25907b8246ed09fef2230137a28787ee2d40003ac7d2b47ec86e38559ab14"
+      "sha256": "6d23b0cf15294164dfed831a7ea84af70f97a5d6ef8d2fe30a397461b9a4af0a"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260806-summary.json",
       "size": 1749,
-      "sha256": "b0ec76a1d2171942067826f828bcf29a9e41d7c356ab0274eae790c7b9580cd2"
+      "sha256": "3c98f27b36e6eb34370440fb4a19aebd05717cdbfb0af513d270770a7f2c3671"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260806-summary.md",
       "size": 993,
-      "sha256": "798c90065a3baa8c58bdfb71688332f269a77590e0d8713089832387b224cb69"
+      "sha256": "5006de225995ae808c64bb38260dc6e00661bf9aa27b22c380f7e3069cb8fed2"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260807-summary.json",
       "size": 1791,
-      "sha256": "104c485ba68fff881a3b793e00078da0dca905787a131f18453b8757aac1ef3e"
+      "sha256": "f187f618d825acb838bdcc666d4c4acbec3806a8a4629fc34847d81c5109a6fe"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260807-summary.md",
       "size": 1035,
-      "sha256": "76efb9b4e8ad3e5be5e1028834209ee8db934d600e0fa4af31de94f5eec3d205"
+      "sha256": "10e0d438e0511f670b025fc4c58b80b2afb54cc76fdd6fd67b3b64a803d98378"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260808-summary.json",
-      "size": 1791,
-      "sha256": "0432bc5c8c68550c2d5f0bc65c180c98698db85d0b8d837bdb61021f8b31b61b"
+      "size": 1790,
+      "sha256": "1b55c50eefe8c0e2e9253acf9d4a8db7f7d07a7cd42fea1d3ed5346cfbe92564"
     },
     {
       "kind": "differential-summary",
       "path": "differential/results/seed-20260808-summary.md",
       "size": 1035,
-      "sha256": "dde3f9187ff2edca345a8c77bc6a95ba6e8a2d3885f9b0b2f9dd7f09aa07982d"
+      "sha256": "de38aaff1aaec134adb20ea38198a5f830994c7393f5f9024b93ff47f4d279b8"
     },
     {
       "kind": "deep-differential-summary",
@@ -108,14 +108,14 @@
     {
       "kind": "fragile-differential-summary",
       "path": "differential/results/fragile/summary.json",
-      "size": 1670,
-      "sha256": "382f51a9a57307d25abc3184dd00542cf029d567612872d7c39ec8ea875b8016"
+      "size": 1671,
+      "sha256": "b7ea2d3991ee67cbfd63b4a5c7a137445b9051ad692085e611e0a6c004104427"
     },
     {
       "kind": "fragile-differential-summary",
       "path": "differential/results/fragile/summary.md",
       "size": 941,
-      "sha256": "79f2cc98f018b8a1377576bfcd10ee8cced592632835072882034817b07b4778"
+      "sha256": "09e6a469743be1e72ca2899aa5e45dd6efccea72bc4f2364dbb09d1d778b789f"
     },
     {
       "kind": "benchmark-result",
@@ -144,8 +144,8 @@
     {
       "kind": "docker-image-metadata",
       "path": "bench/results/production-image-metadata.json",
-      "size": 543,
-      "sha256": "01bbc04a7903aea76fb20eeab0af5cf8e9d2584503be2922f334fe4cc8d6bf46"
+      "size": 600,
+      "sha256": "0cb5f2c9f180d75a3895abb3d5737ab1de3e8730fcc5b2226e8008d81fcf74fb"
     },
     {
       "kind": "fuzz-output",
