@@ -24,7 +24,7 @@ make verify                                           # one-command verification
 | Protected snapshot integrity | 29 files and all 5 test hashes matched | [ORIGINAL_TEST_HASHES.sha256](ORIGINAL_TEST_HASHES.sha256) |
 | Deterministic differential runs | 559,306 requests across eight committed runs; 768,055 with deep and regression-fragile campaigns; 1,333,591 including the fresh bug hunt; 0 unexpected mismatches | [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) |
 | Native Go fuzzing | 25,586,709 executions; 0 failures | [FUZZ_REPORT.md](FUZZ_REPORT.md) |
-| Go package coverage | 92.4% for `tinycolor`; 96.0% for `cmd/differential`; 83.2% for `internal/differential`; 87.2% repository-wide | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
+| Go package coverage | 92.4% for `tinycolor`; 91.7% for `cmd/tinycolor`; 96.0% for `cmd/differential`; 83.2% for `internal/differential`; 87.6% repository-wide | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
 | Benchmarks | reproducible raw summaries and operational metrics | [BENCHMARKS.md](BENCHMARKS.md) |
 
 Five real Go parity defects found by differential and unchanged-suite testing were fixed and retained as regressions. “Zero unexpected mismatches” applies only to the documented tested scope and is not a universal equivalence claim.
@@ -76,6 +76,8 @@ printf '%s\n' \
 ```
 
 Supported operations are `inspect`, `setAlpha`, `equals`, `lighten`, `brighten`, `darken`, `saturate`, `desaturate`, `greyscale`, `spin`, `mix`, `readability`, `isReadable`, `mostReadable`, `filter`, `complement`, `analogous`, `monochromatic`, `splitComplement`, `triad`, `tetrad`, and `polyad`. JSONL stdin remains the normal streaming interface; `--request JSON` is a native single-request mode for synchronous test adapters.
+
+Use `tinycolor --help` for the operation list, schema pointer, and exit-code summary; `tinycolor --version` prints the canonical submission version. Exit code `0` means normal completion (including per-request errors returned as JSON), `1` means a fatal stdin-read or stdout-write failure, and `2` means invalid command-line arguments. Per-request `invalid_json`, `empty_request`, and `invalid_request` responses do not terminate the stream or change its process exit code.
 
 ## 6. Test and verification
 

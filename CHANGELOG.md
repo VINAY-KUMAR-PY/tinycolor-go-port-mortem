@@ -49,3 +49,9 @@ This dated log summarizes the submission and remediation history for evaluator r
 - What changed: a fresh extended differential campaign used seed `2026080301` for 500,000 generated and 65,536 fragile-region requests. Both machine-readable JSON summaries and their Markdown companions are committed and hash-covered; the parity report now includes a dedicated bug-hunting section.
 - Why: the Bug Catcher criterion requires a genuine reproducible upstream defect, not a relabeled port bug or contrived claim. The additional campaign searched the strict in-scope surface specifically for a defensible candidate.
 - Evidence: [generated summary](differential/results/bug-hunt/generated/summary.json), [fragile summary](differential/results/bug-hunt/fragile/summary.json), [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md#bug-hunting-campaign), and [Decision 19](DECISIONS.md#19-upstream-bug-claims-require-observed-reproducible-divergence). All 565,536 requests completed with zero mismatch, timeout, crash, or malformed response, so no upstream issue was filed.
+
+## 2026-08-03 — Final gap closure 4: CLI discoverability
+
+- What changed: the native command now supports `--help`/`-h` and `--version`. Help lists every supported operation, points to README section 5 for the JSONL schema, and states process exit codes; tests also prove unchanged stdin and `--request` behavior.
+- Why: upstream is a library with no CLI to copy, so the port's practical JSONL boundary should be directly discoverable without requiring an evaluator to read implementation code.
+- Evidence: [cmd/tinycolor/main.go](cmd/tinycolor/main.go), [cmd/tinycolor/main_test.go](cmd/tinycolor/main_test.go), [README section 5](README.md#5-jsonl-cli), and [Decision 20](DECISIONS.md#20-the-native-jsonl-boundary-is-self-describing-without-changing-streaming-defaults).

@@ -15,6 +15,30 @@ import (
 	"github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem/tinycolor"
 )
 
+const (
+	commandVersion = "port-mortem-final"
+	usageText      = `Usage: tinycolor [--request JSON]
+       tinycolor --help
+       tinycolor --version
+
+Reads one JSON request per line from stdin and writes one JSON response per line.
+--request JSON processes one request without reading stdin.
+
+Supported ops:
+  inspect, setAlpha, equals, lighten, brighten, darken, saturate,
+  desaturate, greyscale, spin, mix, readability, isReadable,
+  mostReadable, filter, complement, analogous, monochromatic,
+  splitComplement, triad, tetrad, polyad
+
+JSONL schema: README.md section 5 (#5-jsonl-cli)
+
+Exit codes:
+  0  completed normally; also used by --help and --version
+  1  stdin read or stdout write failure
+  2  invalid command-line arguments
+`
+)
+
 type request struct {
 	Op                    string   `json:"op"`
 	Input                 string   `json:"input"`
@@ -84,12 +108,33 @@ type errorResponse struct {
 }
 
 func main() {
-	input, err := commandInput(os.Args[1:], os.Stdin)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(2)
+	os.Exit(runCommand(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+func runCommand(args []string, stdin io.Reader, output, diagnostics io.Writer) int {
+	if len(args) == 1 {
+		switch args[0] {
+		case "--help", "-h":
+			return writeCommandOutput(output, diagnostics, usageText)
+		case "--version":
+			return writeCommandOutput(output, diagnostics, fmt.Sprintf("tinycolor-go-port-mortem %s\n", commandVersion))
+		}
 	}
-	os.Exit(run(input, os.Stdout, os.Stderr))
+	input, err := commandInput(args, stdin)
+	if err != nil {
+		fmt.Fprintln(diagnostics, err)
+		fmt.Fprintln(diagnostics, "Try 'tinycolor --help' for more information.")
+		return 2
+	}
+	return run(input, output, diagnostics)
+}
+
+func writeCommandOutput(output, diagnostics io.Writer, value string) int {
+	if _, err := io.WriteString(output, value); err != nil {
+		fmt.Fprintf(diagnostics, "write command output: %v\n", err)
+		return 1
+	}
+	return 0
 }
 
 func commandInput(args []string, stdin io.Reader) (io.Reader, error) {
@@ -99,7 +144,7 @@ func commandInput(args []string, stdin io.Reader) (io.Reader, error) {
 	case len(args) == 2 && args[0] == "--request":
 		return strings.NewReader(args[1] + "\n"), nil
 	default:
-		return nil, errors.New("usage: tinycolor [--request JSON]")
+		return nil, errors.New("usage: tinycolor [--request JSON] [--help] [--version]")
 	}
 }
 

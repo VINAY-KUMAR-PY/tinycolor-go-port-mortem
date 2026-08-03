@@ -208,3 +208,14 @@
 - Rationale: a negative result is credible evidence about the tested scope, while a manufactured finding would weaken the submission's provenance and parity claims.
 - Consequences: no `UPSTREAM_FINDINGS.md` or upstream issue was created because all 565,536 requests completed with zero mismatch, timeout, crash, or malformed response. The finite run does not prove that upstream has no latent bugs.
 - Verification evidence: `differential/results/bug-hunt/generated/summary.json`, `differential/results/bug-hunt/fragile/summary.json`, and the generated bug-hunting section in `DIFFERENTIAL_REPORT.md`.
+
+## 20. The native JSONL boundary is self-describing without changing streaming defaults
+
+- Status: Accepted
+- Date: 2026-08-03
+- Context: upstream TinyColor has no CLI surface, but evaluators still need to discover the port's practical library-command boundary, supported operations, schema location, and process exit meanings.
+- Alternatives considered: document behavior only in README; introduce a general flag parser; handle the two metadata flags before the existing strict `--request`/stdin selection.
+- Decision: preserve no-argument JSONL stdin and `--request JSON` exactly, while adding `--help`/`-h` and `--version` as single-argument metadata paths. Identify the canonical submission version as `port-mortem-final`.
+- Rationale: discoverability improves without introducing flag ambiguity or changing request/response behavior used by differential and unchanged-suite testing.
+- Consequences: help and version write to stdout and exit 0; fatal stream I/O exits 1; invalid command-line arguments write usage guidance to stderr and exit 2; request-level errors remain JSON responses with process exit 0.
+- Verification evidence: `cmd/tinycolor/main_test.go` asserts help/version text, invalid-argument diagnostics, exit codes, stdin streaming, and `--request` compatibility.

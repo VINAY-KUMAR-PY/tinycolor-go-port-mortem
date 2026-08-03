@@ -3,9 +3,101 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"io"
 	"strings"
 	"testing"
 )
+
+type rejectedWriter struct{}
+
+func (rejectedWriter) Write([]byte) (int, error) { return 0, errors.New("write rejected") }
+
+func TestRunCommandDiscoverabilityAndExitCodes(t *testing.T) {
+	tests := []struct {
+		name       string
+		arguments  []string
+		wantCode   int
+		wantOutput []string
+		wantError  []string
+	}{
+		{
+			name:       "help",
+			arguments:  []string{"--help"},
+			wantOutput: []string{"Usage: tinycolor", "Supported ops:", "inspect, setAlpha", "README.md section 5", "Exit codes:"},
+		},
+		{
+			name:       "short help",
+			arguments:  []string{"-h"},
+			wantOutput: []string{"Usage: tinycolor"},
+		},
+		{
+			name:       "version",
+			arguments:  []string{"--version"},
+			wantOutput: []string{"tinycolor-go-port-mortem port-mortem-final\n"},
+		},
+		{
+			name:      "invalid argument",
+			arguments: []string{"--unknown"},
+			wantCode:  2,
+			wantError: []string{"usage: tinycolor", "Try 'tinycolor --help'"},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			var output, diagnostics bytes.Buffer
+			code := runCommand(test.arguments, strings.NewReader("unused"), &output, &diagnostics)
+			if code != test.wantCode {
+				t.Fatalf("runCommand() code = %d, want %d", code, test.wantCode)
+			}
+			for _, want := range test.wantOutput {
+				if !strings.Contains(output.String(), want) {
+					t.Errorf("stdout %q does not contain %q", output.String(), want)
+				}
+			}
+			for _, want := range test.wantError {
+				if !strings.Contains(diagnostics.String(), want) {
+					t.Errorf("stderr %q does not contain %q", diagnostics.String(), want)
+				}
+			}
+			if len(test.wantError) == 0 && diagnostics.Len() != 0 {
+				t.Errorf("unexpected stderr: %q", diagnostics.String())
+			}
+		})
+	}
+}
+
+func TestRunCommandPreservesStreamingAndSingleRequestModes(t *testing.T) {
+	request := `{"op":"inspect","input":"red"}`
+	for _, test := range []struct {
+		name      string
+		arguments []string
+		stdin     io.Reader
+	}{
+		{name: "stdin", stdin: strings.NewReader(request + "\n")},
+		{name: "single request", arguments: []string{"--request", request}, stdin: strings.NewReader("ignored")},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var output, diagnostics bytes.Buffer
+			if code := runCommand(test.arguments, test.stdin, &output, &diagnostics); code != 0 {
+				t.Fatalf("runCommand() code = %d, stderr = %q", code, diagnostics.String())
+			}
+			if !strings.Contains(output.String(), `"valid":true`) || !strings.Contains(output.String(), `"hex":"ff0000"`) {
+				t.Fatalf("unexpected response: %q", output.String())
+			}
+		})
+	}
+}
+
+func TestRunCommandReportsMetadataWriteFailure(t *testing.T) {
+	var diagnostics bytes.Buffer
+	if code := runCommand([]string{"--help"}, strings.NewReader("unused"), rejectedWriter{}, &diagnostics); code != 1 {
+		t.Fatalf("runCommand() code = %d, want 1", code)
+	}
+	if !strings.Contains(diagnostics.String(), "write command output: write rejected") {
+		t.Fatalf("stderr = %q", diagnostics.String())
+	}
+}
 
 func TestRunInspectAndContinueAfterMalformedJSON(t *testing.T) {
 	input := strings.Join([]string{
