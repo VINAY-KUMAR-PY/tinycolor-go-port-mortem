@@ -32,7 +32,15 @@ const totalInvalid = summaries.reduce((sum, item) => sum + item.value.invalidCla
 const operationCounts = {};
 for (const item of summaries) for (const [operation, count] of Object.entries(item.value.operationCounts)) operationCounts[operation] = (operationCounts[operation] || 0) + count;
 const artifactNames = summaries.flatMap((item) => [item.name, item.name.replace(/\.json$/, '.md')]);
-for (const name of ['deep/summary.json', 'fragile/summary.json', 'fragile/summary.md']) {
+for (const name of [
+  'deep/summary.json',
+  'fragile/summary.json',
+  'fragile/summary.md',
+  'bug-hunt/generated/summary.json',
+  'bug-hunt/generated/summary.md',
+  'bug-hunt/fragile/summary.json',
+  'bug-hunt/fragile/summary.md',
+]) {
   if (fs.existsSync(path.join(resultsDirectory, name))) artifactNames.push(name);
 }
 const artifacts = artifactNames.map((name) => {
@@ -46,15 +54,18 @@ const optionalSummary = (name) => {
 };
 const deep = optionalSummary('deep/summary.json');
 const fragile = optionalSummary('fragile/summary.json');
+const bugHuntGenerated = optionalSummary('bug-hunt/generated/summary.json');
+const bugHuntFragile = optionalSummary('bug-hunt/fragile/summary.json');
 const optionalCompleted = (summary) => summary ? summary.curatedCompleted + summary.generatedCompleted : 0;
-const supplementalCompleted = optionalCompleted(deep) + optionalCompleted(fragile);
+const bugHuntCompleted = optionalCompleted(bugHuntGenerated) + optionalCompleted(bugHuntFragile);
+const supplementalCompleted = optionalCompleted(deep) + optionalCompleted(fragile) + bugHuntCompleted;
 const grandCompleted = totalCompleted + supplementalCompleted;
 
 let markdown = '# Differential parity report\n\n';
 markdown += `Result: **${totalMismatches === 0 && totalTimeouts === 0 && totalCrashes === 0 && totalMalformed === 0 ? 'PASS' : 'FAIL'}**. `;
 markdown += `Across ${summaries.length} committed deterministic runs, ${totalCompleted.toLocaleString('en-US')} requests completed under the documented comparison policy with ${totalMismatches} mismatches, ${totalTimeouts} timeouts, ${totalCrashes} crashes, and ${totalMalformed} malformed adapter responses.\n\n`;
 if (supplementalCompleted > 0) {
-  markdown += `The separately committed opt-in deep and fragile campaigns add ${supplementalCompleted.toLocaleString('en-US')} requests, bringing the grand differential-evidence total to ${grandCompleted.toLocaleString('en-US')} requests. These additive campaigns are reported separately below so the ${totalCompleted.toLocaleString('en-US')}-request ${summaries.length}-run subtotal remains reproducible and unambiguous.\n\n`;
+  markdown += `The separately committed opt-in deep, fragile-regression, and bug-hunting campaigns add ${supplementalCompleted.toLocaleString('en-US')} requests, bringing the grand differential-evidence total to ${grandCompleted.toLocaleString('en-US')} requests. These additive campaigns are reported separately below so the ${totalCompleted.toLocaleString('en-US')}-request ${summaries.length}-run subtotal remains reproducible and unambiguous.\n\n`;
 }
 markdown += `The reference was TinyColor commit \`${final.reference.commit}\`, file \`${final.reference.path}\`, size ${final.reference.size.toLocaleString('en-US')} bytes, SHA-256 \`${final.reference.sha256}\`. It was copied from the matching protected sibling snapshot into ignored cache storage after size/hash verification; CI uses only the manifest's exact commit URL and applies the same gates. The tested working tree began at Go commit \`${final.gitCommit}\`; the Phase 2 commit and pushed CI result are reported separately because evidence must be generated before committing.\n\n`;
 markdown += '## Harness architecture and policy\n\n';
@@ -80,12 +91,24 @@ if (fragile) {
   markdown += `| [fragile/summary.json](differential/results/fragile/summary.json) | ${fragile.seed} | ${fragile.generatedCompleted} | ${perRegion} | ${fragile.mismatches.length} | ${fragile.timeouts} | ${fragile.crashes} | ${fragile.malformedResponses} | ${fragile.durationSeconds.toFixed(3)} |\n\n`;
   markdown += `Reproduce the committed-path artifact with \`make differential-fragile-commit SEED=${fragile.seed} CASES=${fragile.generatedCompleted}\`. This targeted run found no new upstream TinyColor defect or Go-port regression and does not make the finite parity claim exhaustive.\n`;
 }
+if (bugHuntGenerated && bugHuntFragile) {
+  const bugHuntMismatches = bugHuntGenerated.mismatches.length + bugHuntFragile.mismatches.length;
+  const bugHuntTimeouts = bugHuntGenerated.timeouts + bugHuntFragile.timeouts;
+  const bugHuntCrashes = bugHuntGenerated.crashes + bugHuntFragile.crashes;
+  const bugHuntMalformed = bugHuntGenerated.malformedResponses + bugHuntFragile.malformedResponses;
+  markdown += '\n## Bug-hunting campaign\n\n';
+  markdown += `A fresh extended campaign used seed \`${bugHuntGenerated.seed}\` for ${bugHuntGenerated.generatedCompleted.toLocaleString('en-US')} generated requests and ${bugHuntFragile.generatedCompleted.toLocaleString('en-US')} fragile-region requests (${bugHuntCompleted.toLocaleString('en-US')} total). It recorded ${bugHuntMismatches} mismatches, ${bugHuntTimeouts} timeouts, ${bugHuntCrashes} crashes, and ${bugHuntMalformed} malformed responses. Because no behavioral divergence was found, there was no candidate to classify as a genuine upstream TinyColor defect and no upstream issue was filed. This is honest negative evidence from a finite deterministic campaign, not proof that upstream has no latent bugs.\n\n`;
+  markdown += '| Evidence | Seed | Mode | Cases | Mismatches | Timeouts | Crashes | Malformed | Duration (s) |\n|---|---:|---|---:|---:|---:|---:|---:|---:|\n';
+  for (const [name, summary] of [['generated', bugHuntGenerated], ['fragile', bugHuntFragile]]) {
+    markdown += `| [bug-hunt/${name}/summary.json](differential/results/bug-hunt/${name}/summary.json) | ${summary.seed} | ${summary.mode} | ${optionalCompleted(summary)} | ${summary.mismatches.length} | ${summary.timeouts} | ${summary.crashes} | ${summary.malformedResponses} | ${summary.durationSeconds.toFixed(3)} |\n`;
+  }
+}
 markdown += '\n## Interpretation\n\n';
 markdown += `The ${summaries.length} committed runs contain ${totalCurated.toLocaleString('en-US')} curated and ${totalGenerated.toLocaleString('en-US')} generated requests using seeds ${summaries.map((item) => item.value.seed).join(', ')}. Intended input classes totaled ${totalValid.toLocaleString('en-US')} valid and ${totalInvalid.toLocaleString('en-US')} invalid/malformed requests. The harness fixed ${FIXED_DEFECT_COUNT_WORD} genuine Go parity defects and retained them in [differential/FIXED_MISMATCHES.md](differential/FIXED_MISMATCHES.md); no unexplained or known in-scope mismatch remains. Generic public JavaScript polyad sizes other than triad/tetrad, random-color exact output, dynamic object inputs, mutation identity, plugins, and browser packaging remain intentionally excluded.\n\n`;
 markdown += '## Aggregate operation counts\n\n| Operation | Requests |\n|---|---:|\n';
 for (const operation of Object.keys(operationCounts).sort()) markdown += `| \`${operation}\` | ${operationCounts[operation].toLocaleString('en-US')} |\n`;
 markdown += `\nMismatch categories \`exact\`, \`float\`, \`validity\`, \`format\`, \`string\`, \`array-length\`, \`ordering\`, \`process\`, \`timeout\`, and \`malformed\` all ended at zero in final evidence. The ${FIXED_DEFECT_COUNT_WORD} fixed defects and the discarded harness-scope error are described without rewriting history in the fixed-mismatch report.\n\n`;
-markdown += '## Reproduction\n\n```sh\nmake prepare-reference\nmake differential-final\nmake differential-multiseed\nmake differential-selfaudit\nmake differential-fragile-commit SEED=20260803 CASES=4096\nmake parity-report\n```\n\nThe equivalent complete Windows and POSIX container flows are `scripts/reproduce-phase2.ps1` and `scripts/reproduce-phase2.sh`.\n\n';
+markdown += '## Reproduction\n\n```sh\nmake prepare-reference\nmake differential-final\nmake differential-multiseed\nmake differential-selfaudit\nmake differential-fragile-commit SEED=20260803 CASES=4096\nbin/differential --seed 2026080301 --cases 500000 --corpus differential/corpus/curated.json --results differential/results/bug-hunt/generated --max-mismatches 1 --timeout 2s --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js --target bin/tinycolor --mode generated --summary-name summary --verbose\nbin/differential --seed 2026080301 --cases 65536 --corpus differential/corpus/curated.json --results differential/results/bug-hunt/fragile --max-mismatches 1 --timeout 2s --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js --target bin/tinycolor --mode fragile --summary-name summary --verbose\nmake parity-report\n```\n\nThe equivalent complete Windows and POSIX container flows are `scripts/reproduce-phase2.ps1` and `scripts/reproduce-phase2.sh`.\n\n';
 markdown += '## Compact artifact hashes\n\n| Artifact | Size (bytes) | SHA-256 |\n|---|---:|---|\n';
 for (const artifact of artifacts) markdown += `| \`differential/results/${artifact.name}\` | ${artifact.size} | \`${artifact.sha256}\` |\n`;
 markdown += '\nNo per-request JSONL was retained for passing final runs. Locally retained discovery mismatch evidence is ignored; the runner records path, size, and SHA-256 whenever such evidence is produced.\n\n';

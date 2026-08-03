@@ -8,7 +8,7 @@ This repository ports [TinyColor](https://github.com/bgrins/TinyColor) from Java
 
 The port implements TinyColor parsing, conversion, formatting, modification, mixing, readability, palettes, named colors, and legacy filters as a standard-library-only Go package plus a streaming JSON Lines CLI. The production package and CLI contain no JavaScript runtime, wrapper, proxy, cgo, or `unsafe` code.
 
-Verified evidence: the unchanged original assertions execute through the native Go CLI with **45 passed, 0 failed, 1 ignored**; eight committed differential runs record **559,306 requests, 0 unexpected mismatches, 0 crashes, 0 timeouts**, while the separately reported deep and fragile campaigns bring the grand total to **768,055**; native fuzzing records **25,586,709 executions, 0 failures**. Performance evidence includes in-process benchmarks, persistent throughput, startup latency, request-latency percentiles, RSS, binary size, and Docker image size.
+Verified evidence: the unchanged original assertions execute through the native Go CLI with **45 passed, 0 failed, 1 ignored**; eight committed differential runs record **559,306 requests**, the deep and regression-fragile campaigns bring that subtotal to **768,055**, and the fresh 565,536-request bug hunt brings the grand total to **1,333,591**, all with **0 unexpected mismatches, 0 crashes, 0 timeouts**; native fuzzing records **25,586,709 executions, 0 failures**. Performance evidence includes in-process benchmarks, persistent throughput, startup latency, request-latency percentiles, RSS, binary size, and Docker image size.
 
 ```sh
 go build -trimpath -o bin/tinycolor ./cmd/tinycolor   # one-command build
@@ -22,7 +22,7 @@ make verify                                           # one-command verification
 | Protected upstream tests | 45 passed, 0 failed, 1 ignored | [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md) |
 | Unchanged assertions through native Go | 45 passed, 0 failed, 1 ignored; 3,786 native CLI calls in the recorded remediation run | [tests/original-bridge](tests/original-bridge) |
 | Protected snapshot integrity | 29 files and all 5 test hashes matched | [ORIGINAL_TEST_HASHES.sha256](ORIGINAL_TEST_HASHES.sha256) |
-| Deterministic differential runs | 559,306 requests across eight committed runs; 768,055 including deep and fragile campaigns; 0 unexpected mismatches | [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) |
+| Deterministic differential runs | 559,306 requests across eight committed runs; 768,055 with deep and regression-fragile campaigns; 1,333,591 including the fresh bug hunt; 0 unexpected mismatches | [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) |
 | Native Go fuzzing | 25,586,709 executions; 0 failures | [FUZZ_REPORT.md](FUZZ_REPORT.md) |
 | Go package coverage | 92.4% for `tinycolor`; 96.0% for `cmd/differential`; 83.2% for `internal/differential`; 87.2% repository-wide | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
 | Benchmarks | reproducible raw summaries and operational metrics | [BENCHMARKS.md](BENCHMARKS.md) |

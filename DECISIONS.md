@@ -197,3 +197,14 @@
 - Rationale: table-driven command tests now prove every flag, usage/error exit code, and coordinator option, while isolated subprocess adapters exercise real JSONL orchestration without Node, the protected reference, or production behavior changes.
 - Consequences: tests that replace the package-local endpoint starter must not run in parallel and must restore it; the native TinyColor library and production CLI remain untouched.
 - Verification evidence: `go test -coverprofile=coverage.out ./...` on 2026-08-03 reported 96.0% for `cmd/differential`, 83.2% for `internal/differential`, and 87.2% repository-wide, up from 0.0%, 43.4%, and 64.7% respectively.
+
+## 19. Upstream bug claims require observed, reproducible divergence
+
+- Status: Accepted
+- Date: 2026-08-03
+- Context: the Bug Catcher and Innovation criteria reward genuine upstream defects, but a large campaign without a divergence cannot support such a claim.
+- Alternatives considered: relabel a documented TinyColor quirk as a defect; infer a defect from excluded behavior; run fresh generated and fragile campaigns and report their outcome without inflation.
+- Decision: use seed `2026080301` for 500,000 generated and 65,536 fragile-region requests under the existing strict comparator and hash-gated upstream reference; open an upstream issue only if a mismatch survives reproduction and is shown to contradict upstream documentation or internal behavior.
+- Rationale: a negative result is credible evidence about the tested scope, while a manufactured finding would weaken the submission's provenance and parity claims.
+- Consequences: no `UPSTREAM_FINDINGS.md` or upstream issue was created because all 565,536 requests completed with zero mismatch, timeout, crash, or malformed response. The finite run does not prove that upstream has no latent bugs.
+- Verification evidence: `differential/results/bug-hunt/generated/summary.json`, `differential/results/bug-hunt/fragile/summary.json`, and the generated bug-hunting section in `DIFFERENTIAL_REPORT.md`.

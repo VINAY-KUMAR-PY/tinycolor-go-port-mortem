@@ -11,6 +11,8 @@ const groups = [
   ['differential-summary', path.join(repository, 'differential', 'results'), /^(final-summary|seed-\d+-summary)\.(json|md)$/],
   ['deep-differential-summary', path.join(repository, 'differential', 'results', 'deep'), /^summary\.json$/],
   ['fragile-differential-summary', path.join(repository, 'differential', 'results', 'fragile'), /^summary\.(json|md)$/],
+  ['bug-hunt-generated-summary', path.join(repository, 'differential', 'results', 'bug-hunt', 'generated'), /^summary\.(json|md)$/],
+  ['bug-hunt-fragile-summary', path.join(repository, 'differential', 'results', 'bug-hunt', 'fragile'), /^summary\.(json|md)$/],
   ['benchmark-result', path.join(repository, 'bench', 'results'), /^(go|reference|cli-throughput|operational)\.json$/],
   ['docker-image-metadata', path.join(repository, 'bench', 'results'), /^production-image-metadata\.json$/],
   ['bridge-vendor-manifest', path.join(repository, 'tests', 'original-bridge'), /^deno_vendor_manifest\.json$/],

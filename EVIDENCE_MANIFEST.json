@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedUtc": "2026-08-03T07:28:51.241Z",
+  "generatedUtc": "2026-08-03T07:44:55.576Z",
   "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
   "artifacts": [
     {
@@ -116,6 +116,30 @@
       "path": "differential/results/fragile/summary.md",
       "size": 941,
       "sha256": "09e6a469743be1e72ca2899aa5e45dd6efccea72bc4f2364dbb09d1d778b789f"
+    },
+    {
+      "kind": "bug-hunt-generated-summary",
+      "path": "differential/results/bug-hunt/generated/summary.json",
+      "size": 1817,
+      "sha256": "61ab6083636e44cb5c2514da41cd02312c1a0dbaa213f131bab072956f9f3c39"
+    },
+    {
+      "kind": "bug-hunt-generated-summary",
+      "path": "differential/results/bug-hunt/generated/summary.md",
+      "size": 1062,
+      "sha256": "7d5282f98307b9f67a80812a8c7dd21113311db5f1c98b36118cf19b79c2ced7"
+    },
+    {
+      "kind": "bug-hunt-fragile-summary",
+      "path": "differential/results/bug-hunt/fragile/summary.json",
+      "size": 1690,
+      "sha256": "137762ad3274f77a70f7fffae9c261ad618e31a3e872f453a00fb1ee421f41d9"
+    },
+    {
+      "kind": "bug-hunt-fragile-summary",
+      "path": "differential/results/bug-hunt/fragile/summary.md",
+      "size": 961,
+      "sha256": "2e7ca2885730fbb24c5a4b9035dc4b424b859e7b400b837e4a95a265f5b10276"
     },
     {
       "kind": "benchmark-result",

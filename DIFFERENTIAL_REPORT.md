@@ -2,7 +2,7 @@
 
 Result: **PASS**. Across 8 committed deterministic runs, 559,306 requests completed under the documented comparison policy with 0 mismatches, 0 timeouts, 0 crashes, and 0 malformed adapter responses.
 
-The separately committed opt-in deep and fragile campaigns add 208,749 requests, bringing the grand differential-evidence total to 768,055 requests. These additive campaigns are reported separately below so the 559,306-request 8-run subtotal remains reproducible and unambiguous.
+The separately committed opt-in deep, fragile-regression, and bug-hunting campaigns add 774,285 requests, bringing the grand differential-evidence total to 1,333,591 requests. These additive campaigns are reported separately below so the 559,306-request 8-run subtotal remains reproducible and unambiguous.
 
 The reference was TinyColor commit `b49018c9f2dbca313d80d7a4dad25e26143cfe01`, file `tinycolor.js`, size 37,520 bytes, SHA-256 `26f14ff1a19408d33c6c44f5f9d6d866ed335ddf6b0ef49d6ff41d485462fb0f`. It was copied from the matching protected sibling snapshot into ignored cache storage after size/hash verification; CI uses only the manifest's exact commit URL and applies the same gates. The tested working tree began at Go commit `1b72a3d5123ea904f542bdc9eb317d51e9c9c01d`; the Phase 2 commit and pushed CI result are reported separately because evidence must be generated before committing.
 
@@ -42,6 +42,15 @@ The opt-in `fragile` generator starts with the exact four historical Phase 2 rep
 | [fragile/summary.json](differential/results/fragile/summary.json) | 20260803 | 4096 | 1024 | 0 | 0 | 0 | 0 | 3.093 |
 
 Reproduce the committed-path artifact with `make differential-fragile-commit SEED=20260803 CASES=4096`. This targeted run found no new upstream TinyColor defect or Go-port regression and does not make the finite parity claim exhaustive.
+
+## Bug-hunting campaign
+
+A fresh extended campaign used seed `2026080301` for 500,000 generated requests and 65,536 fragile-region requests (565,536 total). It recorded 0 mismatches, 0 timeouts, 0 crashes, and 0 malformed responses. Because no behavioral divergence was found, there was no candidate to classify as a genuine upstream TinyColor defect and no upstream issue was filed. This is honest negative evidence from a finite deterministic campaign, not proof that upstream has no latent bugs.
+
+| Evidence | Seed | Mode | Cases | Mismatches | Timeouts | Crashes | Malformed | Duration (s) |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| [bug-hunt/generated/summary.json](differential/results/bug-hunt/generated/summary.json) | 2026080301 | generated | 500000 | 0 | 0 | 0 | 0 | 305.257 |
+| [bug-hunt/fragile/summary.json](differential/results/bug-hunt/fragile/summary.json) | 2026080301 | fragile | 65536 | 0 | 0 | 0 | 0 | 63.774 |
 
 ## Interpretation
 
@@ -83,6 +92,8 @@ make differential-final
 make differential-multiseed
 make differential-selfaudit
 make differential-fragile-commit SEED=20260803 CASES=4096
+bin/differential --seed 2026080301 --cases 500000 --corpus differential/corpus/curated.json --results differential/results/bug-hunt/generated --max-mismatches 1 --timeout 2s --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js --target bin/tinycolor --mode generated --summary-name summary --verbose
+bin/differential --seed 2026080301 --cases 65536 --corpus differential/corpus/curated.json --results differential/results/bug-hunt/fragile --max-mismatches 1 --timeout 2s --reference .cache/reference/tinycolor-b49018c9f2dbca313d80d7a4dad25e26143cfe01.js --target bin/tinycolor --mode fragile --summary-name summary --verbose
 make parity-report
 ```
 
@@ -111,6 +122,10 @@ The equivalent complete Windows and POSIX container flows are `scripts/reproduce
 | `differential/results/deep/summary.json` | 1846 | `d4e51e352681942c26d6f69ce13e8ddd795b132130287b295af464beeb8a3c80` |
 | `differential/results/fragile/summary.json` | 1671 | `b7ea2d3991ee67cbfd63b4a5c7a137445b9051ad692085e611e0a6c004104427` |
 | `differential/results/fragile/summary.md` | 941 | `09e6a469743be1e72ca2899aa5e45dd6efccea72bc4f2364dbb09d1d778b789f` |
+| `differential/results/bug-hunt/generated/summary.json` | 1817 | `61ab6083636e44cb5c2514da41cd02312c1a0dbaa213f131bab072956f9f3c39` |
+| `differential/results/bug-hunt/generated/summary.md` | 1062 | `7d5282f98307b9f67a80812a8c7dd21113311db5f1c98b36118cf19b79c2ced7` |
+| `differential/results/bug-hunt/fragile/summary.json` | 1690 | `137762ad3274f77a70f7fffae9c261ad618e31a3e872f453a00fb1ee421f41d9` |
+| `differential/results/bug-hunt/fragile/summary.md` | 961 | `2e7ca2885730fbb24c5a4b9035dc4b424b859e7b400b837e4a95a265f5b10276` |
 
 No per-request JSONL was retained for passing final runs. Locally retained discovery mismatch evidence is ignored; the runner records path, size, and SHA-256 whenever such evidence is produced.
 

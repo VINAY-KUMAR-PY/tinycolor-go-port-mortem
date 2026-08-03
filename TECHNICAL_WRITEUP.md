@@ -58,7 +58,7 @@ The fifth appeared in decimal HSV/HSL parsing during the internal self-audit. Ti
 
 An early curated `polyad(5)` mismatch was different: the pinned public JavaScript prototype exposes only triad and tetrad, so comparing it to the Go extension was a harness-scope error. It was removed from parity claims and documented rather than mislabeled as an upstream or port defect.
 
-The historical Phase 2 campaigns first completed 454,651 requests. After the 2026-08-03 reconciliation reran every committed summary at HEAD, eight deterministic runs contain 559,306 requests—9,306 curated and 550,000 generated—and the separately reported deep and fragile campaigns bring the grand total to 768,055. Every subtotal has zero unexpected mismatches, crashes, timeouts, or malformed responses. This is strong evidence inside the comparison contract, not a proof for every string or runtime state.
+The historical Phase 2 campaigns first completed 454,651 requests. After the 2026-08-03 reconciliation reran every committed summary at HEAD, eight deterministic runs contain 559,306 requests—9,306 curated and 550,000 generated. The separately reported deep and regression-fragile campaigns bring that subtotal to 768,055; the fresh 500,000-case generated plus 65,536-case fragile bug hunt at seed `2026080301` brings the grand total to 1,333,591. Every subtotal has zero unexpected mismatches, crashes, timeouts, or malformed responses. This is strong evidence inside the comparison contract, not a proof for every string or runtime state; the fresh run found no divergence that could honestly be reported as an upstream defect.
 
 ## Fuzzing beyond the reference corpus
 
