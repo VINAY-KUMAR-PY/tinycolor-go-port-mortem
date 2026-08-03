@@ -1,4 +1,4 @@
-.PHONY: format format-check vet test race coverage build build-differential unsafe-check evidence-verify verify prepare-reference reference-test original-bridge differential-smoke differential differential-fragile differential-final differential-multiseed fuzz-long benchmark operational-metrics parity-report verify-all clean
+.PHONY: format format-check vet test race coverage build build-differential unsafe-check evidence-verify verify prepare-reference reference-test original-bridge differential-smoke differential differential-fragile differential-fragile-commit differential-final differential-multiseed differential-selfaudit fuzz-long benchmark operational-metrics parity-report verify-all clean
 
 GO ?= go
 NODE ?= node
@@ -62,6 +62,9 @@ differential: prepare-reference build build-differential reference-test
 differential-fragile: prepare-reference build build-differential reference-test
 	$(DIFFERENTIAL_BINARY) --seed $(SEED) --cases $(CASES) --corpus differential/corpus/curated.json --results differential/results/tmp/fragile --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode fragile --verbose
 
+differential-fragile-commit: prepare-reference build build-differential reference-test
+	$(DIFFERENTIAL_BINARY) --seed $(SEED) --cases $(CASES) --corpus differential/corpus/curated.json --results differential/results/fragile --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode fragile --summary-name summary --verbose
+
 differential-final: prepare-reference build build-differential reference-test
 	$(DIFFERENTIAL_BINARY) --seed 20260801 --cases 250000 --corpus differential/corpus/curated.json --results differential/results --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode combined --summary-name final-summary --verbose
 
@@ -70,6 +73,11 @@ differential-multiseed: prepare-reference build build-differential reference-tes
 	$(DIFFERENTIAL_BINARY) --seed 20260803 --cases 50000 --corpus differential/corpus/curated.json --results differential/results --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode generated
 	$(DIFFERENTIAL_BINARY) --seed 20260804 --cases 50000 --corpus differential/corpus/curated.json --results differential/results --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode generated
 	$(DIFFERENTIAL_BINARY) --seed 20260805 --cases 50000 --corpus differential/corpus/curated.json --results differential/results --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode generated
+
+differential-selfaudit: prepare-reference build build-differential reference-test
+	$(DIFFERENTIAL_BINARY) --seed 20260806 --cases 0 --corpus differential/corpus/curated.json --results differential/results --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode curated
+	$(DIFFERENTIAL_BINARY) --seed 20260807 --cases 50000 --corpus differential/corpus/curated.json --results differential/results --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode generated
+	$(DIFFERENTIAL_BINARY) --seed 20260808 --cases 50000 --corpus differential/corpus/curated.json --results differential/results --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode generated
 
 fuzz-long:
 	$(GO) test ./tinycolor -run '^$$' -fuzz '^FuzzParseNeverPanics$$' -fuzztime=$(FUZZTIME) -count=1

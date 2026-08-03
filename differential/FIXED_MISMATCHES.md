@@ -49,7 +49,7 @@ The first curated run mistakenly compared Go-only generic `polyad(5)` with a str
 
 ## Decimal HSV/HSL components were not treated as ratios
 
-- Status: fixed during post-judging remediation; unchanged assertions and expanded differential corpus pass.
+- Status: fixed during internal self-audit, before the code-freeze deadline; unchanged assertions and expanded differential corpus pass.
 - First detected: unchanged upstream `HSV Parsing` assertions through the native-Go bridge.
 - Reproduction: `{"op":"inspect","input":"hsv 251.1 0.887 .918"}`.
 - Reference output: `hsv(251, 89%, 92%)`; previous Go output normalized the decimal saturation and value as sub-one percentages.

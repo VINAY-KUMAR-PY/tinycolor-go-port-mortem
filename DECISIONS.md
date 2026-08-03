@@ -142,3 +142,36 @@
 - Rationale: this directly exercises the historical assertions while keeping production native, avoiding altered expectations and avoiding a second JavaScript color implementation.
 - Consequences: the bridge test environment needs Deno and Node, process-per-call execution is intentionally slower than the persistent differential harness, and JavaScript object identity remains an adaptation concern. The production package and image gain no JavaScript runtime.
 - Verification evidence: bridge regression tests cover real delegation, malformed output, process failure, cleanup, and prohibited helper detection; the full run reported 46 discovered, 45 passed, 0 failed, 1 ignored, 3,786 delegated native calls, and matching pre/post hashes.
+
+## 14. Fragile-region generation concentrates on known numeric risks
+
+- Status: Accepted
+- Date: 2026-08-03
+- Context: uniform seeded generation found four Phase 2 defects, but their invalid-modification, percentage-truncation, near-half-rounding, and exponent-residue shapes occupy very small parts of the general input space.
+- Alternatives considered: rely on larger uniform runs; add only the four exact regressions to the curated corpus; sweep deterministic neighborhoods around all four regions.
+- Decision: keep existing modes unchanged and add opt-in `fragile` generation whose first four requests are the historical reproductions, followed by a seeded rotation through adjacent numeric representations and nearby parameters.
+- Rationale: exact reproductions prevent regression while neighborhood sweeps search related boundary behavior; the seed changes the deterministic rotation without making cases irreproducible.
+- Consequences: fragile evidence is targeted rather than exhaustive, remains separate from the historical parity total, and uses the existing comparator, tolerance, reference, and adapters unchanged.
+- Verification evidence: `differential/results/fragile/summary.json` records 4,096 passing requests, 1,024 in each region, with zero mismatches, timeouts, crashes, or malformed responses.
+
+## 15. Deep CI seeds come from the GitHub Actions run ID
+
+- Status: Accepted
+- Date: 2026-08-02
+- Context: an on-demand 200,000-case campaign needs a fresh seed whose selection cannot reasonably be interpreted as choosing a favorable result after testing.
+- Alternatives considered: reuse the historical seed; accept a manually supplied seed; use nondeterministic local randomness; use the workflow run ID.
+- Decision: deep workflow dispatches pass `github.run_id` to the deterministic differential generator as the seed.
+- Rationale: the run ID is unique, externally visible, assigned by GitHub, and not selected by the project after observing results, while still allowing exact replay.
+- Consequences: every dispatch explores a different deterministic sequence; reproducing a recorded run requires its published run ID and the same pinned source/reference commits.
+- Verification evidence: `differential/results/deep/summary.json` records the run-ID seed, 204,653 completed requests, and zero mismatches, timeouts, crashes, or malformed responses.
+
+## 16. Production-image verification is a dedicated CI boundary
+
+- Status: Accepted
+- Date: 2026-08-02
+- Context: package tests alone do not prove that the shipped scratch image starts correctly or excludes build tools, JavaScript runtimes, reference sources, and other unintended files.
+- Alternatives considered: trust the multi-stage Dockerfile; perform only a smoke request; inspect only image size; combine smoke, content, runtime, and digest checks in one reusable verifier.
+- Decision: run `scripts/verify-docker-image.sh` as the single source of truth for local and CI production-image verification, with CI preserving its JSON metadata and audit artifacts.
+- Rationale: one strict verifier prevents workflow/script drift and checks the actual distributable boundary rather than inferring it from source layout.
+- Consequences: verification requires a Docker daemon and standard POSIX archive/hash tools; the job fails if smoke output changes, image-owned content is not only `/tinycolor`, forbidden runtimes or JavaScript appear, or image/archive metadata is malformed.
+- Verification evidence: CI records the smoke response, filesystem lists, positive image/archive sizes, SHA-256 values, forbidden-runtime audit, and metadata validation; the committed image evidence is covered by `EVIDENCE_MANIFEST.json`.

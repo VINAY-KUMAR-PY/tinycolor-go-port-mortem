@@ -112,7 +112,7 @@ Build exited 0 in 9.861 s. Both requests exited 0 and returned JSON from the nat
 
 The public repository alone was sufficient. Reference fallback used the exact commit-pinned URL and failed closed on size/hash verification. Builds did not depend on ignored or untracked files. The README commands describe the tested native, differential, and Docker routes. The only observed host-specific issue was Windows Smart App Control, for which the repository provides and tests an isolated Docker fallback. A fresh clone of the final pushed commit is repeated as a pre-tag release gate.
 
-## Post-judging remediation reproduction
+## Internal self-audit reproduction (pre-freeze)
 
 The dated Go 1.26 commands and timings above are historical evidence for the protected final tag. Current source declares Go 1.22.0, has no `toolchain` directive, and is checked in CI on both Go 1.22.x and Go 1.26.x. The production Docker builder is `golang:1.22-alpine`; `differential/Dockerfile` intentionally stays pinned to Go 1.26.5 and Node 24.17.0 so the earlier Phase 2 differential environment remains reproducible.
 
@@ -128,6 +128,8 @@ go build -trimpath -o bin/differential ./cmd/differential
 node scripts/verify-evidence-manifest.cjs
 bash scripts/prepare-reference.sh
 node differential/reference_adapter.test.cjs
+make differential-selfaudit
+make differential-fragile-commit SEED=20260803 CASES=4096
 docker build -f tests/original-bridge/Dockerfile -t tinycolor-original-bridge .
 docker run --rm -v "$PWD:/src:ro" tinycolor-original-bridge
 docker build -t tinycolor-production .
@@ -136,4 +138,4 @@ printf '%s\n' '{"op":"inspect","input":"#ff000080"}' | docker run --rm -i tinyco
 
 The bridge downloads only commit-pinned `test.js` when the protected sibling is absent, verifies SHA-256 `d3ee551300d47843198f1156f73d3904ca37e8625999977faa06f0825a1e72ec`, runs the unchanged assertions, verifies both hashes again, reports its native-call count, and removes the temporary workspace.
 
-Final remediation verification used official Go 1.22.12 and Go 1.26.5 containers. Both lanes passed module download, formatting, vet, all tests, and both command builds. On Go 1.26.5, race testing passed and coverage was 92.4% for `tinycolor` and 63.4% repository-wide. The unchanged bridge reported 45 passed, 0 failed, 1 ignored, 3,786 delegated calls, and matching pre/post hashes. The curated differential run completed 4,653 requests; generated seeds `20260807` and `20260808` completed 50,000 requests each, all with zero mismatch, timeout, or crash. The production Docker image built and smoked successfully, measured 890,258 bytes, and its only image-owned file was `/tinycolor`; the export audit separately ignored only Docker-injected device and host-network mount entries.
+Final remediation verification used official Go 1.22.12 and Go 1.26.5 containers. Both lanes passed module download, formatting, vet, all tests, and both command builds. On Go 1.26.5, race testing passed and coverage was 92.4% for `tinycolor` and 63.4% repository-wide. The unchanged bridge reported 45 passed, 0 failed, 1 ignored, 3,786 delegated calls, and matching pre/post hashes. The curated run recorded 4,653 requests in [`seed-20260806-summary.json`](differential/results/seed-20260806-summary.json); generated [`seed-20260807-summary.json`](differential/results/seed-20260807-summary.json) and [`seed-20260808-summary.json`](differential/results/seed-20260808-summary.json) each record 50,000 requests, all with zero mismatch, timeout, or crash. The production Docker image built and smoked successfully, measured 890,258 bytes, and its only image-owned file was `/tinycolor`; the export audit separately ignored only Docker-injected device and host-network mount entries.

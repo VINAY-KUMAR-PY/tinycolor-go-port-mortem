@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedUtc": "2026-08-03T03:08:54.879Z",
+  "generatedUtc": "2026-08-03T04:09:41.645Z",
   "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
   "artifacts": [
     {
@@ -62,6 +62,42 @@
       "path": "differential/results/seed-20260805-summary.md",
       "size": 1035,
       "sha256": "3cf25907b8246ed09fef2230137a28787ee2d40003ac7d2b47ec86e38559ab14"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260806-summary.json",
+      "size": 1749,
+      "sha256": "b0ec76a1d2171942067826f828bcf29a9e41d7c356ab0274eae790c7b9580cd2"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260806-summary.md",
+      "size": 993,
+      "sha256": "798c90065a3baa8c58bdfb71688332f269a77590e0d8713089832387b224cb69"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260807-summary.json",
+      "size": 1791,
+      "sha256": "104c485ba68fff881a3b793e00078da0dca905787a131f18453b8757aac1ef3e"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260807-summary.md",
+      "size": 1035,
+      "sha256": "76efb9b4e8ad3e5be5e1028834209ee8db934d600e0fa4af31de94f5eec3d205"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260808-summary.json",
+      "size": 1791,
+      "sha256": "0432bc5c8c68550c2d5f0bc65c180c98698db85d0b8d837bdb61021f8b31b61b"
+    },
+    {
+      "kind": "differential-summary",
+      "path": "differential/results/seed-20260808-summary.md",
+      "size": 1035,
+      "sha256": "dde3f9187ff2edca345a8c77bc6a95ba6e8a2d3885f9b0b2f9dd7f09aa07982d"
     },
     {
       "kind": "deep-differential-summary",

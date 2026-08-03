@@ -44,7 +44,7 @@ Comparison is intentionally strict. Visible strings, names, validity, format, er
 
 A mismatch is assigned a stable path/category signature, retried three times, and passed through deterministic minimization. Raw discovery evidence is ignored but its size and hash are recorded. Confirmed implementation defects are promoted to both native regression tests and curated requests.
 
-## Four defects the harness found
+## Five defects the harness found
 
 The first bug affected invalid colors after modification. Go normalization reconstructed an invalid value and reset its channels to black, while TinyColor retained `valid=false` but still changed the channels. The fix normalizes through a valid temporary value, then restores validity.
 
@@ -53,6 +53,8 @@ The second involved object-model percentage staging. A collapsed Go calculation 
 The third was near-half percentage rounding. The extra addition in `floor(x+0.5)` converted a just-below-half intermediate into an exact integer, changing a displayed percentage. Fraction-first JavaScript rounding fixed it.
 
 The fourth involved exponent-notation residue after repeated desaturation. JavaScript's string-mediated `parseInt` retained a leading `1`; direct Go truncation produced zero and changed hue. The narrow compatibility helper described above fixed the difference.
+
+The fifth appeared in decimal HSV/HSL parsing during the internal self-audit. TinyColor treats saturation, value, and lightness components at or below one as ratios before percentage bounding, while Go had treated those decimal tokens as already-percentage values. A model-unit compatibility helper now performs the ratio conversion for those components while leaving hue in degrees.
 
 An early curated `polyad(5)` mismatch was different: the pinned public JavaScript prototype exposes only triad and tetrad, so comparing it to the Go extension was a harness-scope error. It was removed from parity claims and documented rather than mislabeled as an upstream or port defect.
 

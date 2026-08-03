@@ -60,7 +60,7 @@ make differential-smoke
 
 **Show:** `differential/FIXED_MISMATCHES.md`, `FUZZ_REPORT.md`, and headings in `DECISIONS.md`.
 
-**Say:** “The harness found four real Go defects: invalid-color modifications reset channels; object percentage staging lost JavaScript intermediates; a near-half percentage rounded up; and exponent notation changed repeated desaturation hue. Each fix has a native regression and a curated request. Seven native fuzz targets then completed 25,586,709 executions without failure. The decision log explains private float channels, value semantics, permissive parsing, explicit JavaScript rounding, ordered aliases, and the pinned reference.”
+**Say:** “The harness found five real Go defects: invalid-color modifications reset channels; object percentage staging lost JavaScript intermediates; a near-half percentage rounded up; exponent notation changed repeated desaturation hue; and decimal HSV/HSL components were treated as percentages instead of ratios. Each fix has a native regression and a curated request. Seven native fuzz targets then completed 25,586,709 executions without failure. The decision log explains private float channels, value semantics, permissive parsing, explicit JavaScript rounding, ordered aliases, and the pinned reference.”
 
 ## 4:00–4:40 — Benchmarks and operational metrics
 
@@ -70,7 +70,7 @@ make differential-smoke
 make operational-metrics
 ```
 
-**Expected:** paths for `operational.json`, regenerated benchmark report, and a verified 21-artifact manifest. Use the committed table during the recording if the run would take too long.
+**Expected:** paths for `operational.json`, the regenerated benchmark report, and a verified evidence manifest. Use the committed table during the recording if the run would take too long.
 
 **Say:** “Both adapters receive the same 16-request mix, equal warm-ups, and five measured persistent runs. Startup is separate. In this Linux container environment, median startup was 68.669 milliseconds for Node and 30.515 for Go. Median request latency was 110.275 versus 79.846 microseconds; median throughput was 7,602 versus 9,354 requests per second; peak RSS was 63.07 versus 8.79 MiB. These are single-machine directional results.”
 
