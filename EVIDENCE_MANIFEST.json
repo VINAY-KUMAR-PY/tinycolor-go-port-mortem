@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedUtc": "2026-08-03T07:44:55.576Z",
+  "generatedUtc": "2026-08-03T07:54:53.804Z",
   "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
   "artifacts": [
     {
@@ -169,7 +169,7 @@
       "kind": "docker-image-metadata",
       "path": "bench/results/production-image-metadata.json",
       "size": 600,
-      "sha256": "0cb5f2c9f180d75a3895abb3d5737ab1de3e8730fcc5b2226e8008d81fcf74fb"
+      "sha256": "a9610976c57478f756b550aaba81eccbec99e0ba799aa24821efd3662b427fc0"
     },
     {
       "kind": "bridge-vendor-manifest",

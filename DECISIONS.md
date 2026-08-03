@@ -219,3 +219,14 @@
 - Rationale: discoverability improves without introducing flag ambiguity or changing request/response behavior used by differential and unchanged-suite testing.
 - Consequences: help and version write to stdout and exit 0; fatal stream I/O exits 1; invalid command-line arguments write usage guidance to stderr and exit 2; request-level errors remain JSON responses with process exit 0.
 - Verification evidence: `cmd/tinycolor/main_test.go` asserts help/version text, invalid-argument diagnostics, exit codes, stdin streaming, and `--request` compatibility.
+
+## 21. Submission-facing audits present evidence without numeric self-grades
+
+- Status: Accepted
+- Date: 2026-08-03
+- Context: public numeric self-estimates can look like requested outcomes even when the underlying category tables and caveats are rigorous.
+- Alternatives considered: retain the headline totals; delete all rubric analysis; preserve category evidence while moving subjective historical estimates to an unlinked internal retrospective.
+- Decision: keep PASS/PARTIAL/NOT APPLICABLE tables, commands, artifacts, and residual risks in submission-facing documents, but remove public numeric team grades. Preserve the historical estimate only in `INTERNAL_SELF_AUDIT.md`, which README and SUBMISSION do not link.
+- Rationale: judges can evaluate reproducible evidence without anchoring on a participant-authored score, while project history remains available internally.
+- Consequences: no score is claimed in submission prose; bonus mechanisms remain evidence entries rather than award assertions.
+- Verification evidence: repository search confirms the numeric grade literals occur only in `INTERNAL_SELF_AUDIT.md`; FINAL_AUDIT directs judges to the evidence tables.

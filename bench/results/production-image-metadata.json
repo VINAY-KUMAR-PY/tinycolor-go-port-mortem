@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "1b72a3d5123ea904f542bdc9eb317d51e9c9c01d",
+  "sourceCommit": "4ebc2cdec89d8ec4d6315e69cf9c2c2097eb2637",
   "image": {
     "reference": "tinycolor-production:evidence",
-    "id": "sha256:d05f31f69ead8cb84eae564d7ffae7c1e1e240dc7501e89f68af02e02396bb61",
-    "sha256": "d05f31f69ead8cb84eae564d7ffae7c1e1e240dc7501e89f68af02e02396bb61",
+    "id": "sha256:8d909650c865920ca7702c270e1d054dc1818d52a77c989e40f195a9c2465448",
+    "sha256": "8d909650c865920ca7702c270e1d054dc1818d52a77c989e40f195a9c2465448",
     "platform": "linux/amd64",
     "sizeBasis": "uncompressed-/tinycolor-payload",
-    "sizeBytes": 1990808
+    "sizeBytes": 1994904
   },
   "savedArchive": {
     "format": "docker-image-save-tar",
-    "sizeBytes": 903168,
-    "sha256": "2671c3eb9145c98e0a8fc4afb14f60eeb48ae3f8d21c991dec021a85db91775b"
+    "sizeBytes": 905728,
+    "sha256": "a403b1c6b5fd03b56c2401b3487891c26332b305045b40b7f6403ae4b59a29a3"
   }
 }

@@ -4,6 +4,8 @@ Audit date: 2026-08-03 evidence reconciliation (original release audit: 2026-08-
 
 Statuses mean: **PASS** is satisfied with reproducible evidence; **PARTIAL** is deliberately scoped or has residual risk; **NOT APPLICABLE** does not apply to this port; **FAIL** is unsatisfied. No passing corpus establishes universal equivalence.
 
+The original dated audit snapshots below are retained as historical records. For the current final-gap closure status and superseding evidence totals, see [2026-08-03 — Final gap-closure audit](#2026-08-03--final-gap-closure-audit).
+
 ## Final local verification snapshot
 
 The evidence-changing commands were rerun in their pinned environments at HEAD `1b72a3d5123ea904f542bdc9eb317d51e9c9c01d` on 2026-08-03. The final verification gate is repeated before the reconciliation commit.
@@ -92,23 +94,13 @@ The evidence-changing commands were rerun in their pinned environments at HEAD `
 | Evidence manifest | PASS | [EVIDENCE_MANIFEST.json](EVIDENCE_MANIFEST.json) and verifier | Covers the named compact evidence set, not every repository file. |
 | Automated mismatch minimization | PASS | minimizer, retry/signature/report code | Minimizer currently targets strings and numeric simplification, not arbitrary object graphs. |
 
-## Honest base-score estimate
+## Rubric evidence, not self-grading
 
-Estimate date: 2026-08-03, after the evidence reconciliation and canonical-tag repair.
-
-| Category | Estimate | Rationale |
-|---|---:|---|
-| Functionality | 39 / 40 | The declared TinyColor surface builds and runs as a native Go package and JSONL CLI, including legacy filters and palettes, and the unchanged upstream assertions execute through that CLI. One point remains deducted because dynamic JavaScript object/plugin/browser semantics and nondeterministic random output are intentionally outside the native contract. |
-| Behavioral equivalence | 29 / 30 | The unchanged suite, 559,306-request committed subtotal, 768,055-request grand differential total, and retained regressions provide unusually strong reproducible evidence with no observed failure. One point remains deducted because finite, scoped testing cannot establish universal equivalence over excluded APIs and every possible input. |
-| Code quality | 20 / 20 | The production boundary is standard-library Go with no `unsafe` or cgo, 92.4% package coverage, clean vet/format/race gates, Go 1.22/1.26 CI, SHA-pinned actions, scratch-image verification, and a validated evidence manifest. Remaining host-policy and mutable-registry risks are explicitly documented and have reproducible container fallbacks; no unresolved code-quality defect is known. |
-| Innovation | 10 / 10 | The hash-gated reference, persistent two-process coordinator, deterministic and run-ID-seeded campaigns, mismatch minimizer, fragile-region generator, unchanged-suite bridge, native fuzzing, and hashed evidence package form a complete and independently auditable resurrection workflow. These mechanisms are implemented and exercised rather than proposed as future work. |
-| **Base total** | **98 / 100** | Strict dated estimate; bonuses are excluded. |
-
-Potential bonus eligibility, assessed separately: behavioral-comparison tooling, native fuzzing, automated mismatch minimization, reproducible benchmarking, zero-unsafe implementation, decision documentation, clean evaluator reproduction, and technical write-up. Eligibility is evidence-backed but award decisions belong to hackathon judges.
+No public numeric self-grade is asserted. The PASS/PARTIAL/NOT APPLICABLE tables above, their linked artifacts, and the explicit residual-risk columns are provided for judges to score directly. Potential bonus mechanisms are implemented and evidenced, but eligibility and awards belong to hackathon judges.
 
 ## Release decision
 
-No submission-blocking implementation or evidence defect was found. Residual risks are explicitly scoped: finite behavioral sampling, excluded JavaScript object/browser semantics, single-host benchmark variance, first-run reference network availability, and Windows Application Control requiring the documented container path. The canonical annotated tag `port-mortem-final` resolves to CI-green commit `f2da194e35f52f70239a30c692d11f79d7c49483`; `port-mortem-final-pre-remediation` preserves the earlier snapshot at `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1`.
+No submission-blocking implementation or evidence defect was found. Residual risks are explicitly scoped: finite behavioral sampling, excluded JavaScript object/browser semantics, single-host benchmark variance, first-run reference network availability, and Windows Application Control requiring the documented container path. The canonical annotated tag `port-mortem-final` is the evaluation ref and is force-moved only after the final verification and push; `port-mortem-final-pre-remediation` remains unchanged at `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1`.
 
 ## Internal self-audit remediation (pre-freeze)
 
@@ -123,4 +115,19 @@ This section records remediation now included in the canonical `port-mortem-fina
 
 The final local gate passed formatting, module tidy/verification, vet, all unit tests, race tests, both native builds, a 22-operation CLI smoke suite, the safety audit, the protected-original fingerprint and five hashes, the reference-adapter tests, and the 31-artifact evidence manifest. Coverage was 92.4% for `tinycolor` and 64.7% across all packages. The eight committed differential summaries contain 559,306 requests; the separately reported deep and fragile campaigns bring the grand total to 768,055. Every campaign records zero mismatch, timeout, crash, or malformed response. The final production image built successfully, returned `valid=true` and `hex8=ff000080`, and its stripped, uncompressed `/tinycolor` payload measured 1,990,808 bytes. Docker's compressed `.Size` is storage-driver-dependent and is retained only as diagnostic audit context; image-owned content contains no shell, package manager, Node, Deno, or JavaScript source.
 
-Against the same strict 100-point base rubric, the team's own self-assessed pre-remediation score was 87/100. As of 2026-08-03, after the deep and fragile campaigns, restored seed evidence, SHA-pinned CI actions, evidence reconciliation, and canonical-tag repair, the defensible self-estimate is 98/100: functionality 39/40, behavioral equivalence 29/30, code quality 20/20, and innovation 10/10. The two retained deductions are for deliberately excluded dynamic JavaScript/browser behavior and the inherent limits of finite parity testing; bonus eligibility is not included.
+## 2026-08-03 — Final gap-closure audit
+
+This section supersedes current-looking totals in the historical snapshots above without rewriting those dated records.
+
+| Closure item | Current evidence |
+|---|---|
+| Offline-safe unchanged suite | PASS: the protected `test.js` remains byte-identical; the five-file Deno vendor graph is size/SHA-256 gated; Docker `--network none` completed 7/7 bridge regressions and the unchanged suite with 45 passed, 0 failed, 1 ignored, and 3,786 native CLI calls. |
+| Differential-tooling tests | PASS: measured coverage is 96.0% for `cmd/differential`, 83.2% for `internal/differential`, 91.7% for `cmd/tinycolor`, 92.4% for `tinycolor`, and 87.6% repository-wide. |
+| Extended upstream bug hunt | PASS as negative evidence: seed `2026080301` completed 500,000 generated plus 65,536 fragile-region requests with zero mismatch, timeout, crash, or malformed response. No candidate upstream defect was found, so no issue was filed. |
+| Differential total | 559,306 across the eight primary committed runs; 768,055 including deep and regression-fragile evidence; 1,333,591 including the fresh bug hunt. Each subtotal remains separately labeled in [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md). |
+| CLI discoverability | PASS: `--help`/`-h` and `--version` are tested; help lists operations, the README section 5 schema pointer, and exit codes; normal stdin JSONL and `--request` behavior remain covered. |
+| Production image after CLI change | PASS: `scripts/verify-docker-image.sh` rebuilt from source commit `4ebc2cdec89d8ec4d6315e69cf9c2c2097eb2637`, smoked the native command, found only `/tinycolor`, rejected forbidden runtimes/content, and measured a 1,994,904-byte stripped, uncompressed payload. |
+| Evidence manifest | PASS: 36 compact artifacts are size/SHA-256 covered after adding the vendor manifest, bug-hunt summaries, and refreshed production-image metadata. |
+| Public scoring presentation | Numeric team self-grades were removed from submission-facing audit prose. Judges are directed to the evidence and residual-risk tables; the historical estimate is retained only in an unlinked internal retrospective file. |
+
+The release procedure for this audit is to run the final verification commands, push the five closure commits to `main`, force-move the annotated `port-mortem-final` tag to that verified HEAD, and check both remote refs. The tag is never moved before those gates pass; the procedure does not alter protected upstream bytes or the historical `port-mortem-final-pre-remediation` tag.

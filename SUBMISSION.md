@@ -16,7 +16,7 @@
 
 **Original commit:** `b49018c9f2dbca313d80d7a4dad25e26143cfe01`
 
-**Canonical evaluation ref:** the annotated tag `port-mortem-final` resolves to `f2da194e35f52f70239a30c692d11f79d7c49483` and is the fully remediated Port Mortem submission. The earlier `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1` snapshot remains available as `port-mortem-final-pre-remediation` for historical review.
+**Canonical evaluation ref:** the annotated tag `port-mortem-final` is the fully verified Port Mortem submission. It is moved only after the full release gate passes; the earlier `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1` snapshot remains available as `port-mortem-final-pre-remediation` for historical review.
 
 **Build:** `go build -trimpath -o bin/tinycolor ./cmd/tinycolor`
 
@@ -32,7 +32,9 @@ TinyColor Go Port Mortem is a native, standard-library-only Go port of TinyColor
 
 The protected original Deno tests produced 45 passed, 0 failed, and 1 ignored. Eight committed deterministic differential runs compared 559,306 requests against the size- and SHA-256-gated original `tinycolor.js`; the deep and regression-fragile campaigns bring that subtotal to 768,055, and a fresh 565,536-request generated-plus-fragile bug hunt brings the grand total to 1,333,591. Zero unexpected mismatches, crashes, timeouts, or malformed responses were observed. Five genuine Go parity defects discovered during that work were fixed and retained as native and curated regression tests; the fresh bug hunt found no behavioral divergence to classify as a genuine upstream defect, so no upstream issue was filed.
 
-Seven native fuzz targets completed 25,586,709 executions without a failure. Recorded coverage is 92.4% for `tinycolor`, 91.7% for `cmd/tinycolor`, 96.0% for `cmd/differential`, 83.2% for `internal/differential`, and 87.6% repository-wide. Benchmark evidence covers equivalent in-process operations, persistent JSONL throughput, process startup, p50/p90/p95/p99/max request latency, RSS, binary size, and production image size. On the historical 2026-08-01 Docker Desktop laptop run, the Go adapter's median startup was 30.515 ms, median persistent throughput was 9,354 requests/s, peak RSS was 8.79 MiB, and the measured unstripped benchmark binary was 3,508,392 bytes. At the reconciled HEAD, the stripped scratch image's stable, uncompressed `/tinycolor` payload is 1,990,808 bytes. These single-host results are directional, not universal performance claims.
+Seven native fuzz targets completed 25,586,709 executions without a failure. Recorded coverage is 92.4% for `tinycolor`, 91.7% for `cmd/tinycolor`, 96.0% for `cmd/differential`, 83.2% for `internal/differential`, and 87.6% repository-wide. Benchmark evidence covers equivalent in-process operations, persistent JSONL throughput, process startup, p50/p90/p95/p99/max request latency, RSS, binary size, and production image size. On the historical 2026-08-01 Docker Desktop laptop run, the Go adapter's median startup was 30.515 ms, median persistent throughput was 9,354 requests/s, peak RSS was 8.79 MiB, and the measured unstripped benchmark binary was 3,508,392 bytes. After CLI discoverability was added, the stripped scratch image's stable, uncompressed `/tinycolor` payload is 1,994,904 bytes. These single-host results are directional, not universal performance claims.
+
+No numeric team self-grade is asserted in this submission. The linked PASS/PARTIAL/NOT APPLICABLE evidence tables are provided for judges' own scoring.
 
 ## CI and evidence
 

@@ -1,6 +1,6 @@
 # TinyColor Go Port Mortem
 
-**Judge evaluation ref:** evaluate the annotated tag `port-mortem-final`, which resolves to commit `f2da194e35f52f70239a30c692d11f79d7c49483`.
+**Judge evaluation ref:** evaluate the annotated tag `port-mortem-final`. It is moved only after the full release gate passes; `port-mortem-final-pre-remediation` is the preserved historical snapshot.
 
 ## 1. Project overview
 
