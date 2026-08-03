@@ -64,6 +64,18 @@ func (r *runner) summaryMarkdown() string {
 	for _, key := range keys {
 		fmt.Fprintf(&builder, "| `%s` | %d |\n", key, r.summary.OperationCounts[key])
 	}
+	if len(r.summary.FragileRegionCounts) > 0 {
+		keys = keys[:0]
+		for key := range r.summary.FragileRegionCounts {
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		builder.WriteString("\n## Fragile-region counts\n\n")
+		builder.WriteString("| Region | Cases |\n|---|---:|\n")
+		for _, key := range keys {
+			fmt.Fprintf(&builder, "| `%s` | %d |\n", key, r.summary.FragileRegionCounts[key])
+		}
+	}
 	if len(r.summary.Mismatches) > 0 {
 		builder.WriteString("\n## Mismatches\n\n")
 		builder.WriteString("| Case | Signature | Category | Path | Reproductions |\n|---|---|---|---|---:|\n")

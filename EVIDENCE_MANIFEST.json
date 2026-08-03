@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedUtc": "2026-08-02T10:34:46.830Z",
+  "generatedUtc": "2026-08-03T03:08:54.879Z",
   "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
   "artifacts": [
     {
@@ -68,6 +68,18 @@
       "path": "differential/results/deep/summary.json",
       "size": 1846,
       "sha256": "d4e51e352681942c26d6f69ce13e8ddd795b132130287b295af464beeb8a3c80"
+    },
+    {
+      "kind": "fragile-differential-summary",
+      "path": "differential/results/fragile/summary.json",
+      "size": 1670,
+      "sha256": "382f51a9a57307d25abc3184dd00542cf029d567612872d7c39ec8ea875b8016"
+    },
+    {
+      "kind": "fragile-differential-summary",
+      "path": "differential/results/fragile/summary.md",
+      "size": 941,
+      "sha256": "79f2cc98f018b8a1377576bfcd10ee8cced592632835072882034817b07b4778"
     },
     {
       "kind": "benchmark-result",

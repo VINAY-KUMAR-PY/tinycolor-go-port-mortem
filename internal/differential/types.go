@@ -28,6 +28,7 @@ type requestCase struct {
 	ID      string
 	Source  string
 	Class   string
+	Region  string
 	Request map[string]any
 }
 
@@ -79,6 +80,7 @@ type Summary struct {
 	InvalidClassDone    int            `json:"invalidClassCompleted"`
 	ProbeRequests       int            `json:"probeRequests"`
 	OperationCounts     map[string]int `json:"operationCounts"`
+	FragileRegionCounts map[string]int `json:"fragileRegionCounts,omitempty"`
 	Mismatches          []Mismatch     `json:"mismatches"`
 	MismatchCategories  map[string]int `json:"mismatchCategories"`
 	MismatchSignatures  map[string]int `json:"mismatchSignatures"`

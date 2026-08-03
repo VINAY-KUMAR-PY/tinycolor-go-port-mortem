@@ -10,6 +10,7 @@ const output = path.join(repository, 'EVIDENCE_MANIFEST.json');
 const groups = [
   ['differential-summary', path.join(repository, 'differential', 'results'), /^(final-summary|seed-\d+-summary)\.(json|md)$/],
   ['deep-differential-summary', path.join(repository, 'differential', 'results', 'deep'), /^summary\.json$/],
+  ['fragile-differential-summary', path.join(repository, 'differential', 'results', 'fragile'), /^summary\.(json|md)$/],
   ['benchmark-result', path.join(repository, 'bench', 'results'), /^(go|reference|cli-throughput|operational)\.json$/],
   ['docker-image-metadata', path.join(repository, 'bench', 'results'), /^production-image-metadata\.json$/],
   ['fuzz-output', path.join(repository, 'fuzz', 'results'), /\.txt$/],

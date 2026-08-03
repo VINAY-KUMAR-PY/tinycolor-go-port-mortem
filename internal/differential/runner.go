@@ -52,10 +52,13 @@ func Run(options Options, output, diagnostics io.Writer) error {
 		GoVersion:          commandOutput("go", "version"),
 		NodeVersion:        commandOutput(options.Node, "--version"),
 	}
+	if options.Mode == "fragile" {
+		r.summary.FragileRegionCounts = map[string]int{}
+	}
 	if options.Mode == "curated" || options.Mode == "combined" {
 		r.summary.CuratedPlanned = len(curated)
 	}
-	if options.Mode == "generated" || options.Mode == "combined" {
+	if options.Mode == "generated" || options.Mode == "combined" || options.Mode == "fragile" {
 		r.summary.GeneratedPlanned = options.Cases
 	}
 
@@ -91,10 +94,15 @@ func Run(options Options, output, diagnostics io.Writer) error {
 			}
 		}
 	}
-	if !stop && (options.Mode == "generated" || options.Mode == "combined") {
+	if !stop && (options.Mode == "generated" || options.Mode == "combined" || options.Mode == "fragile") {
 		generator := splitMix64{state: options.Seed}
 		for index := 0; index < options.Cases; index++ {
-			item := nextGeneratedCase(&generator, options.Seed, index, names)
+			var item requestCase
+			if options.Mode == "fragile" {
+				item = nextFragileCase(options.Seed, index)
+			} else {
+				item = nextGeneratedCase(&generator, options.Seed, index, names)
+			}
 			if err := r.runCase(item); err != nil {
 				runErr, stop = err, true
 				break
@@ -142,8 +150,8 @@ func validateOptions(options *Options) error {
 	if options.Timeout <= 0 {
 		return errors.New("timeout must be positive")
 	}
-	if options.Mode != "curated" && options.Mode != "generated" && options.Mode != "combined" {
-		return fmt.Errorf("mode must be curated, generated, or combined: %q", options.Mode)
+	if options.Mode != "curated" && options.Mode != "generated" && options.Mode != "fragile" && options.Mode != "combined" {
+		return fmt.Errorf("mode must be curated, generated, fragile, or combined: %q", options.Mode)
 	}
 	return nil
 }
@@ -242,6 +250,9 @@ func (r *runner) markCompleted(item requestCase) {
 	}
 	if operation, ok := item.Request["op"].(string); ok {
 		r.summary.OperationCounts[operation]++
+	}
+	if item.Region != "" {
+		r.summary.FragileRegionCounts[item.Region]++
 	}
 	completed := r.summary.CuratedCompleted + r.summary.GeneratedCompleted
 	if r.options.Verbose && completed%10000 == 0 {

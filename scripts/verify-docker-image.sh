@@ -1,8 +1,10 @@
 #!/usr/bin/env sh
 set -eu
 
-repository=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+# This script is the single source of truth for CI and local production-image verification.
+repository=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 image_reference=${TINYCOLOR_DOCKER_IMAGE:-tinycolor-production:evidence}
+evidence_directory=${TINYCOLOR_DOCKER_EVIDENCE_DIR:-}
 temporary_directory=$(mktemp -d "${TMPDIR:-/tmp}/tinycolor-docker-evidence.XXXXXX")
 container=
 
@@ -14,7 +16,7 @@ cleanup() {
 }
 trap cleanup EXIT HUP INT TERM
 
-for command_name in awk docker git grep mktemp sha256sum tar tr wc; do
+for command_name in awk cp docker git grep mkdir mktemp sha256sum tar tr wc; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     printf 'required command not found: %s\n' "$command_name" >&2
     exit 1
@@ -87,6 +89,26 @@ case "$archive_size_bytes" in *[!0-9]*|'') printf 'unexpected archive size: %s\n
 if [ "$image_size_bytes" -eq 0 ] || [ "$archive_size_bytes" -eq 0 ]; then
   printf 'Docker image and archive sizes must be positive\n' >&2
   exit 1
+fi
+
+if [ -n "$evidence_directory" ]; then
+  mkdir -p -- "$evidence_directory"
+  cp "$temporary_directory/production-container-contents.txt" \
+    "$evidence_directory/production-container-contents.txt"
+  cp "$temporary_directory/production-image-contents.txt" \
+    "$evidence_directory/production-image-contents.txt"
+  {
+    printf 'smoke_response=%s\n' "$smoke_response"
+    printf 'image_size_bytes=%s\n' "$image_size_bytes"
+    printf 'image_id=%s\n' "$image_id"
+    printf 'image_sha256=%s\n' "$image_sha256"
+    printf 'saved_archive_size_bytes=%s\n' "$archive_size_bytes"
+    printf 'saved_archive_sha256=%s\n' "$archive_sha256"
+    printf 'image_owned_files=tinycolor\n'
+    printf 'filesystem_content_audit=PASS\n'
+    printf 'forbidden_runtime_audit=PASS\n'
+    printf 'metadata_validation=PASS\n'
+  } > "$evidence_directory/docker-verification.txt"
 fi
 
 printf '{\n'

@@ -1,4 +1,4 @@
-.PHONY: format format-check vet test race coverage build build-differential unsafe-check evidence-verify verify prepare-reference reference-test original-bridge differential-smoke differential differential-final differential-multiseed fuzz-long benchmark operational-metrics parity-report verify-all clean
+.PHONY: format format-check vet test race coverage build build-differential unsafe-check evidence-verify verify prepare-reference reference-test original-bridge differential-smoke differential differential-fragile differential-final differential-multiseed fuzz-long benchmark operational-metrics parity-report verify-all clean
 
 GO ?= go
 NODE ?= node
@@ -58,6 +58,9 @@ differential-smoke: prepare-reference build build-differential reference-test
 
 differential: prepare-reference build build-differential reference-test
 	$(DIFFERENTIAL_BINARY) --seed $(SEED) --cases $(CASES) --corpus differential/corpus/curated.json --results differential/results/tmp/development --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode combined --verbose
+
+differential-fragile: prepare-reference build build-differential reference-test
+	$(DIFFERENTIAL_BINARY) --seed $(SEED) --cases $(CASES) --corpus differential/corpus/curated.json --results differential/results/tmp/fragile --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode fragile --verbose
 
 differential-final: prepare-reference build build-differential reference-test
 	$(DIFFERENTIAL_BINARY) --seed 20260801 --cases 250000 --corpus differential/corpus/curated.json --results differential/results --max-mismatches 1 --timeout 2s --reference $(REFERENCE) --target $(BINARY) --mode combined --summary-name final-summary --verbose

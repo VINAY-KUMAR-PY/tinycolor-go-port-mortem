@@ -94,6 +94,11 @@ JSON. Set `TINYCOLOR_DOCKER_IMAGE` to choose a different local image reference. 
 daemon, Git, `tar`, and standard POSIX utilities; it does not require GitHub Actions or artifact access. Evaluators
 without a Docker daemon can independently inspect and hash the committed CI-produced metadata.
 
+The `docker-verification` CI job invokes this same script with `TINYCOLOR_DOCKER_IMAGE=tinycolor-production:ci`,
+redirects standard output to `production-image-metadata.json`, and sets `TINYCOLOR_DOCKER_EVIDENCE_DIR` so the script
+also preserves the smoke/audit record and both container-content lists. The workflow contains no second copy of the
+verification algorithm.
+
 ```powershell
 docker build -t tinycolor-go-port-mortem:evaluator .
 '{"op":"inspect","input":"rebeccapurple"}' | docker run --rm -i tinycolor-go-port-mortem:evaluator

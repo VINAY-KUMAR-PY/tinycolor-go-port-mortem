@@ -126,103 +126,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Build production image
-        run: docker build --pull -t tinycolor-production:ci .
-
-      - name: Smoke-test and inspect production image
+      - name: Verify production image
         shell: bash
+        env:
+          TINYCOLOR_DOCKER_IMAGE: tinycolor-production:ci
+          TINYCOLOR_DOCKER_EVIDENCE_DIR: .
         run: |
           set -euo pipefail
-          response="$(printf '%s\n' '{"op":"inspect","input":"#ff000080"}' | docker run --rm -i tinycolor-production:ci)"
-          printf '%s\n' "$response"
-          grep -F '"valid":true' <<<"$response"
-          grep -F '"hex8":"ff000080"' <<<"$response"
-
-          image_bytes="$(docker image inspect tinycolor-production:ci --format '{{.Size}}')"
-          image_human="$(numfmt --to=iec-i --suffix=B "$image_bytes")"
-          image_id="$(docker image inspect tinycolor-production:ci --format '{{.Id}}')"
-          image_sha256="${image_id#sha256:}"
-          image_platform="$(docker image inspect tinycolor-production:ci --format '{{.Os}}/{{.Architecture}}')"
-          container="$(docker create tinycolor-production:ci)"
-          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
-          docker export "$container" > production-image.tar
-          tar -tf production-image.tar | tee production-container-contents.txt
-          grep -Ev '^(\.dockerenv|dev(/.*)?|etc/|etc/(hostname|hosts|mtab|resolv\.conf)|proc(/.*)?|sys(/.*)?)$' \
-            production-container-contents.txt > production-image-contents.txt
-          test "$(wc -l < production-image-contents.txt)" -eq 1
-          grep -Fx 'tinycolor' production-image-contents.txt
-
-          for forbidden in /bin/sh /bin/node /usr/local/bin/node /deno /usr/local/bin/deno /sbin/apk /usr/bin/apt /usr/bin/apt-get /usr/bin/npm; do
-            if docker run --rm --entrypoint "$forbidden" tinycolor-production:ci --version >/dev/null 2>&1; then
-              echo "forbidden runtime present: $forbidden" >&2
-              exit 1
-            fi
-          done
-          if grep -Ei '\.(js|mjs|cjs)$|tinycolor\.js|original-bridge' production-image-contents.txt; then
-            echo 'JavaScript/reference test content found in production image' >&2
-            exit 1
-          fi
-
-          docker image save tinycolor-production:ci --output production-image-archive.tar
-          archive_bytes="$(stat -c '%s' production-image-archive.tar)"
-          archive_sha256="$(sha256sum production-image-archive.tar | awk '{print $1}')"
-          # The jq program expands values supplied through --arg.
-          # shellcheck disable=SC2016
-          jq -n \
-            --arg source_commit "$GITHUB_SHA" \
-            --arg image_reference 'tinycolor-production:ci' \
-            --arg image_id "$image_id" \
-            --arg image_sha256 "$image_sha256" \
-            --arg image_platform "$image_platform" \
-            --argjson image_size_bytes "$image_bytes" \
-            --argjson archive_size_bytes "$archive_bytes" \
-            --arg archive_sha256 "$archive_sha256" \
-            '{
-              schemaVersion: 1,
-              sourceCommit: $source_commit,
-              image: {
-                reference: $image_reference,
-                id: $image_id,
-                sha256: $image_sha256,
-                platform: $image_platform,
-                sizeBytes: $image_size_bytes
-              },
-              savedArchive: {
-                format: "docker-image-save-tar",
-                sizeBytes: $archive_size_bytes,
-                sha256: $archive_sha256
-              }
-            }' > production-image-metadata.json
-          jq -e '
-            .schemaVersion == 1 and
-            (.image.sizeBytes | type == "number" and . > 0) and
-            (.image.id | test("^sha256:[0-9a-f]{64}$")) and
-            (.image.sha256 | test("^[0-9a-f]{64}$")) and
-            (.savedArchive.sizeBytes | type == "number" and . > 0) and
-            (.savedArchive.sha256 | test("^[0-9a-f]{64}$"))
-          ' production-image-metadata.json >/dev/null
+          # scripts/verify-docker-image.sh is the single source of truth for Docker verification.
+          scripts/verify-docker-image.sh > production-image-metadata.json
           cat production-image-metadata.json
-
-          {
-            echo "smoke_response=$response"
-            echo "image_size_bytes=$image_bytes"
-            echo "image_size_human=$image_human"
-            echo "image_id=$image_id"
-            echo "image_sha256=$image_sha256"
-            echo "saved_archive_size_bytes=$archive_bytes"
-            echo "saved_archive_sha256=$archive_sha256"
-            echo 'image_owned_files=tinycolor'
-            echo 'forbidden_runtime_audit=PASS'
-          } | tee docker-verification.txt
+          cat docker-verification.txt
           {
             echo '### Production Docker verification'
             echo
-            echo "- Smoke: PASS (valid=true, hex8=ff000080)"
-            echo "- Image size: $image_bytes bytes ($image_human)"
-            echo "- Image ID: \`$image_id\`"
-            echo "- Saved-image archive: $archive_bytes bytes, SHA-256 \`$archive_sha256\`"
-            echo "- Image-owned filesystem: only \`/tinycolor\` (Docker-injected mounts listed separately)"
-            echo '- Node/Deno/JavaScript/shell/package-manager audit: PASS'
+            sed 's/^/- `/' docker-verification.txt | sed 's/$/`/'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Docker verification
