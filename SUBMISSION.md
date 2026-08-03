@@ -16,7 +16,7 @@
 
 **Original commit:** `b49018c9f2dbca313d80d7a4dad25e26143cfe01`
 
-**Final source revision record:** the immutable annotated tag `port-mortem-final` resolves to `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1` and represents the pre-remediation submission. It is not the current project head. At the start of this remediation, `main` resolves to `3f83945a0a12f6aa919372ab320cd53889ea4397`, which contains the verified Go 1.22 version-floor and direct original-suite bridge remediation. No replacement tag has been selected or created; whether to tag a newer revision is a decision reserved for the repository owner.
+**Canonical evaluation ref:** the annotated tag `port-mortem-final` resolves to `f2da194e35f52f70239a30c692d11f79d7c49483` and is the fully remediated Port Mortem submission. The earlier `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1` snapshot remains available as `port-mortem-final-pre-remediation` for historical review.
 
 **Build:** `go build -trimpath -o bin/tinycolor ./cmd/tinycolor`
 
@@ -56,6 +56,7 @@ Primary evidence:
 - [BENCHMARKS.md](BENCHMARKS.md)
 - [EVIDENCE_MANIFEST.json](EVIDENCE_MANIFEST.json)
 - [DECISIONS.md](DECISIONS.md)
+- [CHANGELOG.md](CHANGELOG.md)
 
 ## Known limitations
 
@@ -71,4 +72,4 @@ Start with `make verify`. Differential testing additionally needs Node 24 and `m
 
 ## Internal self-audit branch
 
-The historical final tag and its evidence remain unchanged. Current `main` contains the remediation first developed on `judge-remediation`; that historical branch name refers to a self-directed QA pass against the public rubric before freeze, not any interaction with external judges. It lowers the empirically verified minimum from Go 1.26 to Go 1.22, adds an unchanged-test bridge that delegates 45 passing upstream assertions to the native Go CLI, adds Go 1.22.x/1.26.x compatibility CI, and adds production-image build/smoke/contents CI. It also neutralizes personal usernames in historical baseline paths. The bridge is test-only; production remains standard-library Go in a scratch image. See [tests/original-bridge](tests/original-bridge), [FINAL_AUDIT.md](FINAL_AUDIT.md), and [EVALUATOR_REPRODUCTION.md](EVALUATOR_REPRODUCTION.md).
+The canonical `port-mortem-final` tag now includes the remediation first developed on `judge-remediation`; `port-mortem-final-pre-remediation` preserves the earlier snapshot. The historical branch name refers to a self-directed QA pass against the public rubric before freeze, not any interaction with external judges. The remediation lowers the empirically verified minimum from Go 1.26 to Go 1.22, adds an unchanged-test bridge that delegates 45 passing upstream assertions to the native Go CLI, adds Go 1.22.x/1.26.x compatibility CI, and adds production-image build/smoke/contents CI. It also neutralizes personal usernames in historical baseline paths. The bridge is test-only; production remains standard-library Go in a scratch image. See [tests/original-bridge](tests/original-bridge), [FINAL_AUDIT.md](FINAL_AUDIT.md), [EVALUATOR_REPRODUCTION.md](EVALUATOR_REPRODUCTION.md), and [CHANGELOG.md](CHANGELOG.md).

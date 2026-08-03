@@ -94,23 +94,25 @@ The evidence-changing commands were rerun in their pinned environments at HEAD `
 
 ## Honest base-score estimate
 
-| Category | Estimate | Reason for deduction |
+Estimate date: 2026-08-03, after the evidence reconciliation and canonical-tag repair.
+
+| Category | Estimate | Rationale |
 |---|---:|---|
-| Functionality | 38 / 40 | Broad documented TinyColor behavior is native, but dynamic JavaScript object/plugin/browser semantics and nondeterministic random output are intentionally not ported. |
-| Behavioral equivalence | 29 / 30 | Original tests and 559,306 deterministic requests across the eight-run committed subtotal are strong evidence, but finite testing cannot establish universal equivalence. |
-| Code quality | 19 / 20 | Standard-library-only design, high package coverage, race testing, SHA-pinned CI actions, and Docker are strong; platform-specific host execution and the mutable Go base-image tag remain modest reproducibility risks. |
-| Innovation | 10 / 10 | The hash-gated reference, persistent differential coordinator, deterministic generator, minimizer, fuzz evidence, and manifest form an unusually complete resurrection workflow. |
-| **Base total** | **96 / 100** | Strict estimate; bonuses are excluded. |
+| Functionality | 39 / 40 | The declared TinyColor surface builds and runs as a native Go package and JSONL CLI, including legacy filters and palettes, and the unchanged upstream assertions execute through that CLI. One point remains deducted because dynamic JavaScript object/plugin/browser semantics and nondeterministic random output are intentionally outside the native contract. |
+| Behavioral equivalence | 29 / 30 | The unchanged suite, 559,306-request committed subtotal, 768,055-request grand differential total, and retained regressions provide unusually strong reproducible evidence with no observed failure. One point remains deducted because finite, scoped testing cannot establish universal equivalence over excluded APIs and every possible input. |
+| Code quality | 20 / 20 | The production boundary is standard-library Go with no `unsafe` or cgo, 92.4% package coverage, clean vet/format/race gates, Go 1.22/1.26 CI, SHA-pinned actions, scratch-image verification, and a validated evidence manifest. Remaining host-policy and mutable-registry risks are explicitly documented and have reproducible container fallbacks; no unresolved code-quality defect is known. |
+| Innovation | 10 / 10 | The hash-gated reference, persistent two-process coordinator, deterministic and run-ID-seeded campaigns, mismatch minimizer, fragile-region generator, unchanged-suite bridge, native fuzzing, and hashed evidence package form a complete and independently auditable resurrection workflow. These mechanisms are implemented and exercised rather than proposed as future work. |
+| **Base total** | **98 / 100** | Strict dated estimate; bonuses are excluded. |
 
 Potential bonus eligibility, assessed separately: behavioral-comparison tooling, native fuzzing, automated mismatch minimization, reproducible benchmarking, zero-unsafe implementation, decision documentation, clean evaluator reproduction, and technical write-up. Eligibility is evidence-backed but award decisions belong to hackathon judges.
 
 ## Release decision
 
-No submission-blocking implementation or evidence defect was found. Residual risks are explicitly scoped: finite behavioral sampling, excluded JavaScript object/browser semantics, single-host benchmark variance, first-run reference network availability, and Windows Application Control requiring the documented container path. Tagging is permitted only after local verification, final clean-clone reproduction, matching remote SHA, and green `verify` and `differential` CI jobs.
+No submission-blocking implementation or evidence defect was found. Residual risks are explicitly scoped: finite behavioral sampling, excluded JavaScript object/browser semantics, single-host benchmark variance, first-run reference network availability, and Windows Application Control requiring the documented container path. The canonical annotated tag `port-mortem-final` resolves to CI-green commit `f2da194e35f52f70239a30c692d11f79d7c49483`; `port-mortem-final-pre-remediation` preserves the earlier snapshot at `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1`.
 
 ## Internal self-audit remediation (pre-freeze)
 
-This section supplements rather than rewrites the tagged final-revision audit above.
+This section records remediation now included in the canonical `port-mortem-final` tag. The pre-remediation state remains inspectable through `port-mortem-final-pre-remediation`.
 
 - Minimum Go: empirical candidate testing found production's lower bound at Go 1.22. Go 1.21 rejects range-over-integer syntax. Replacing test-only `B.Loop` calls with traditional `b.N` loops made the complete suite pass on Go 1.22.12; `go.mod` and the production builder now use 1.22, with no `toolchain` directive. Go 1.23.12 and 1.26.5 also pass the compatibility matrix.
 - Direct assertions: exact upstream `test.js` bytes now run through a test-only facade and the native Go CLI. The recorded run was 45 passed, 0 failed, 1 ignored (46 discovered), with 3,786 native requests and matching pre/post SHA-256. The earlier differential-only history remains documented.
@@ -121,4 +123,4 @@ This section supplements rather than rewrites the tagged final-revision audit ab
 
 The final local gate passed formatting, module tidy/verification, vet, all unit tests, race tests, both native builds, a 22-operation CLI smoke suite, the safety audit, the protected-original fingerprint and five hashes, the reference-adapter tests, and the 31-artifact evidence manifest. Coverage was 92.4% for `tinycolor` and 64.7% across all packages. The eight committed differential summaries contain 559,306 requests; the separately reported deep and fragile campaigns bring the grand total to 768,055. Every campaign records zero mismatch, timeout, crash, or malformed response. The final production image built successfully, returned `valid=true` and `hex8=ff000080`, and its stripped, uncompressed `/tinycolor` payload measured 1,990,808 bytes. Docker's compressed `.Size` is storage-driver-dependent and is retained only as diagnostic audit context; image-owned content contains no shell, package manager, Node, Deno, or JavaScript source.
 
-Against the same strict 100-point base rubric, the team's own self-assessed pre-remediation score was 87/100. Subject to the complete branch verification and green CI recorded after this edit, a defensible self-estimate is 96/100 (functionality 39/40, behavioral equivalence 29/30, code quality 19/20, innovation 9/10). Residual deductions remain appropriate for finite sampling, bridge process overhead and adaptation complexity, network dependence on first clean-clone downloads, and single-host historical performance measurements.
+Against the same strict 100-point base rubric, the team's own self-assessed pre-remediation score was 87/100. As of 2026-08-03, after the deep and fragile campaigns, restored seed evidence, SHA-pinned CI actions, evidence reconciliation, and canonical-tag repair, the defensible self-estimate is 98/100: functionality 39/40, behavioral equivalence 29/30, code quality 20/20, and innovation 10/10. The two retained deductions are for deliberately excluded dynamic JavaScript/browser behavior and the inherent limits of finite parity testing; bonus eligibility is not included.

@@ -1,0 +1,33 @@
+# Submission changelog
+
+This dated log summarizes the submission and remediation history for evaluator review. Dates are repository commit or tag dates; behavioral claims remain bounded by [PARITY_SCOPE.md](PARITY_SCOPE.md).
+
+## 2026-08-01 — Pre-freeze baseline
+
+- What changed: the original `port-mortem-final` snapshot completed the native Go port, deterministic differential harness, fuzzing, benchmarks, and submission documentation. It declared Go 1.26 and did not yet include the direct unchanged-suite bridge.
+- Why: this froze the first complete submission package while preserving its exact evidence and limitations.
+- Evidence: [`go.mod` at the preserved snapshot](https://github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem/blob/port-mortem-final-pre-remediation/go.mod), the [preserved submission record](https://github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem/blob/port-mortem-final-pre-remediation/SUBMISSION.md), and [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md). The snapshot is now named `port-mortem-final-pre-remediation` and peels to `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1`.
+
+## 2026-08-02 — Remediation round 1: unchanged-suite bridge and Go floor
+
+- What changed: a test-only facade began running the exact upstream `test.js` assertions through the native Go CLI, recording 45 passed, 0 failed, 1 ignored, and 3,786 delegated calls. Empirical compatibility work lowered the supported floor from Go 1.26 to Go 1.22 and added Go 1.22.x/1.26.x CI lanes.
+- Why: the differential contract was strong but did not directly demonstrate that the protected upstream assertions exercised the native port; the original Go floor was also stricter than the implementation required.
+- Evidence: [tests/original-bridge/README.md](tests/original-bridge/README.md), [go.mod](go.mod), [.github/workflows/ci.yml](.github/workflows/ci.yml), and the direct-assertion record in [FINAL_AUDIT.md](FINAL_AUDIT.md#internal-self-audit-remediation-pre-freeze).
+
+## 2026-08-02 — Remediation round 2: deep differential and production image evidence
+
+- What changed: an opt-in GitHub Actions campaign completed 200,000 generated cases plus 4,653 curated requests, using workflow run ID `30743884350` as its externally assigned deterministic seed. CI also began building, smoking, exporting, sizing, hashing, and auditing the scratch production image.
+- Why: a larger externally seeded campaign reduced favorable-seed concerns, while machine-readable Docker evidence proved the production boundary rather than inferring it from the Dockerfile.
+- Evidence: [differential/results/deep/summary.json](differential/results/deep/summary.json), the deep-run decision in [DECISIONS.md](DECISIONS.md#15-deep-ci-seeds-come-from-the-github-actions-run-id), [bench/results/production-image-metadata.json](bench/results/production-image-metadata.json), and [scripts/verify-docker-image.sh](scripts/verify-docker-image.sh).
+
+## 2026-08-03 — Remediation round 3: fragile regions and evidence hardening
+
+- What changed: the opt-in fragile-region generator added deterministic neighborhoods around the four known numeric risk regions and committed a 4,096-case zero-failure run. The missing generated summaries for seeds `20260807` and `20260808` and the bonus 4,653-request curated rerun for seed `20260806` were committed; every GitHub Action was pinned to a full commit SHA; documentation also clarified that `judge-remediation` meant a self-directed public-rubric QA pass, not external-judge contact.
+- Why: targeted boundary exploration and complete seed artifacts made the parity claim easier to audit, while immutable action references and precise provenance language removed avoidable supply-chain and interpretation ambiguity.
+- Evidence: [differential/results/fragile/summary.json](differential/results/fragile/summary.json), [seed-20260806-summary.json](differential/results/seed-20260806-summary.json), [seed-20260807-summary.json](differential/results/seed-20260807-summary.json), [seed-20260808-summary.json](differential/results/seed-20260808-summary.json), [.github/workflows/ci.yml](.github/workflows/ci.yml), and [PARITY_SCOPE.md](PARITY_SCOPE.md#self-audit-unchanged-suite-evidence-pre-freeze).
+
+## 2026-08-03 — Canonical tag repair
+
+- What changed: `port-mortem-final-pre-remediation` was created first to preserve the old `0e95b5331f90990db0e4a802e6bbf1c1f3d8bab1` snapshot. The canonical annotated tag `port-mortem-final` was then moved to CI-green commit `f2da194e35f52f70239a30c692d11f79d7c49483`, which contains all three remediation rounds and the reconciled evidence package.
+- Why: evaluators reasonably default to a tag named “final”; leaving it on the older snapshot hid the bridge, compatibility floor, deep and fragile evidence, Docker verification, restored seed summaries, and CI hardening.
+- Evidence: the canonical ref is stated directly in [README.md](README.md), [SUBMISSION.md](SUBMISSION.md), and [FINAL_AUDIT.md](FINAL_AUDIT.md#release-decision). The earlier state remains available through [`port-mortem-final-pre-remediation`](https://github.com/VINAY-KUMAR-PY/tinycolor-go-port-mortem/tree/port-mortem-final-pre-remediation).

@@ -1,5 +1,7 @@
 # TinyColor Go Port Mortem
 
+**Judge evaluation ref:** evaluate the annotated tag `port-mortem-final`, which resolves to commit `f2da194e35f52f70239a30c692d11f79d7c49483`.
+
 ## 1. Project overview
 
 This repository ports [TinyColor](https://github.com/bgrins/TinyColor) from JavaScript to native Go for Port Mortem 2026, Track F (JavaScript -> Go). The behavioral reference is upstream commit `b49018c9f2dbca313d80d7a4dad25e26143cfe01`.
@@ -131,6 +133,7 @@ Production consists only of the `tinycolor` Go package and `cmd/tinycolor` Go CL
 - [BENCHMARKS.md](BENCHMARKS.md) — performance methodology and results
 - [EVIDENCE_MANIFEST.json](EVIDENCE_MANIFEST.json) — SHA-256 and size for compact evidence
 - [DECISIONS.md](DECISIONS.md) — architectural decisions
+- [CHANGELOG.md](CHANGELOG.md) — dated remediation and submission-ref history
 - [ORIGINAL_BASELINE.md](ORIGINAL_BASELINE.md) — historical protected-source baseline
 
 ## 12. AI assistance disclosure
