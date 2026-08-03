@@ -24,7 +24,7 @@ make verify                                           # one-command verification
 | Protected snapshot integrity | 29 files and all 5 test hashes matched | [ORIGINAL_TEST_HASHES.sha256](ORIGINAL_TEST_HASHES.sha256) |
 | Deterministic differential runs | 559,306 requests across eight committed runs; 768,055 including deep and fragile campaigns; 0 unexpected mismatches | [DIFFERENTIAL_REPORT.md](DIFFERENTIAL_REPORT.md) |
 | Native Go fuzzing | 25,586,709 executions; 0 failures | [FUZZ_REPORT.md](FUZZ_REPORT.md) |
-| Go package coverage | 92.4% for `tinycolor`; 64.7% repository-wide | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
+| Go package coverage | 92.4% for `tinycolor`; 96.0% for `cmd/differential`; 83.2% for `internal/differential`; 87.2% repository-wide | [FINAL_AUDIT.md](FINAL_AUDIT.md) |
 | Benchmarks | reproducible raw summaries and operational metrics | [BENCHMARKS.md](BENCHMARKS.md) |
 
 Five real Go parity defects found by differential and unchanged-suite testing were fixed and retained as regressions. “Zero unexpected mismatches” applies only to the documented tested scope and is not a universal equivalence claim.

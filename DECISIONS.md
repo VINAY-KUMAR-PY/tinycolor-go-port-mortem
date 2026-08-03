@@ -186,3 +186,14 @@
 - Rationale: the import map redirects the protected test's exact URL without changing its bytes, while complete file-set verification fails closed on missing, extra, or altered dependencies.
 - Consequences: bridge dependency updates require an explicit Deno 1.46.3 re-vendor and reviewed manifest change. CI prepares the separately hash-gated `test.js` cache, then runs the bridge with `--network none`.
 - Verification evidence: `tests/original-bridge/verify-deno-vendor.cjs` validates the committed graph; bridge regression tests corrupt a disposable `asserts.ts` and confirm rejection; CI executes the unchanged suite without network access; `EVIDENCE_MANIFEST.json` covers the vendor manifest that transitively pins every vendored asset.
+
+## 18. Differential tooling exposes testable orchestration boundaries
+
+- Status: Accepted
+- Date: 2026-08-03
+- Context: the differential command's global flags and direct `os.Exit` path prevented unit coverage, while the coordinator's direct subprocess construction made success, mismatch, and startup-failure paths expensive to isolate.
+- Alternatives considered: accept tooling-only coverage gaps; test only by spawning compiled commands; isolate flag parsing and inject only the endpoint-construction boundary in tests.
+- Decision: keep production defaults and coordinator behavior unchanged, but parse arguments in a return-code function and route endpoint startup through a package-local function variable that tests restore after use.
+- Rationale: table-driven command tests now prove every flag, usage/error exit code, and coordinator option, while isolated subprocess adapters exercise real JSONL orchestration without Node, the protected reference, or production behavior changes.
+- Consequences: tests that replace the package-local endpoint starter must not run in parallel and must restore it; the native TinyColor library and production CLI remain untouched.
+- Verification evidence: `go test -coverprofile=coverage.out ./...` on 2026-08-03 reported 96.0% for `cmd/differential`, 83.2% for `internal/differential`, and 87.2% repository-wide, up from 0.0%, 43.4%, and 64.7% respectively.

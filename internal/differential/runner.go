@@ -15,6 +15,8 @@ import (
 	"time"
 )
 
+var startAdapter = startEndpoint
+
 func Run(options Options, output, diagnostics io.Writer) error {
 	if err := validateOptions(&options); err != nil {
 		return err
@@ -69,11 +71,11 @@ func Run(options Options, output, diagnostics io.Writer) error {
 	manifestPath, _ := filepath.Abs(options.Manifest)
 	referencePath, _ := filepath.Abs(options.Reference)
 	targetPath, _ := filepath.Abs(options.Target)
-	r.reference, err = startEndpoint("reference adapter", options.Node, referenceAdapter, "--reference", referencePath, "--manifest", manifestPath)
+	r.reference, err = startAdapter("reference adapter", options.Node, referenceAdapter, "--reference", referencePath, "--manifest", manifestPath)
 	if err != nil {
 		return err
 	}
-	r.target, err = startEndpoint("Go adapter", targetPath)
+	r.target, err = startAdapter("Go adapter", targetPath)
 	if err != nil {
 		_ = r.reference.kill()
 		return err
