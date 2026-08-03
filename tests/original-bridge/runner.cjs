@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { verifyVendor } = require('./verify-deno-vendor.cjs');
 
 const repository = path.resolve(__dirname, '..', '..');
 const pinnedCommit = 'b49018c9f2dbca313d80d7a4dad25e26143cfe01';
@@ -60,6 +61,7 @@ async function obtainOriginalTest(originalDirectory) {
   const candidates = [];
   if (originalDirectory) candidates.push(path.resolve(originalDirectory, 'test.js'));
   candidates.push(path.resolve(repository, '..', 'original-tinycolor', 'test.js'));
+  candidates.push(path.resolve(repository, '.cache', 'original-bridge', 'test.js'));
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return { bytes: fs.readFileSync(candidate), source: candidate, localPath: candidate };
   }
@@ -71,6 +73,7 @@ async function obtainOriginalTest(originalDirectory) {
 async function main() {
   const options = parseArguments(process.argv.slice(2));
   const expected = expectedTestHash();
+  const vendor = verifyVendor();
   await withTemporaryWorkspace(async (temporary) => {
     const original = await obtainOriginalTest(options.original);
     const sourceHash = sha256(original.bytes);
@@ -96,7 +99,8 @@ async function main() {
     if (result.status !== 0) throw new Error('bridge regression tests failed');
 
     const denoArgs = [
-      'test', '--no-lock',
+      'test', '--no-lock', '--no-check', '--cached-only',
+      `--import-map=${vendor.importMapPath}`,
       `--allow-run=${binary}`,
       '--allow-env',
       '--allow-read',
@@ -128,7 +132,7 @@ async function main() {
   process.stdout.write('temporary_workspace_cleanup=PASS\n');
 }
 
-module.exports = { expectedTestHash, sha256, withTemporaryWorkspace };
+module.exports = { expectedTestHash, rawTestURL, sha256, withTemporaryWorkspace };
 
 if (require.main === module) {
   main().catch((error) => {

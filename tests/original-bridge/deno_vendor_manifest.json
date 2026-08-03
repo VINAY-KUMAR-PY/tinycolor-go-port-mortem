@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "deno vendor",
+  "denoVersion": "1.46.3",
+  "entrypointUrl": "https://deno.land/std@0.168.0/testing/asserts.ts",
+  "entrypointSha256": "51353e79437361d4b02d8e32f3fc83b22231bc8f8d4c841d86fd32b0b0afe940",
+  "importMap": "vendor/import_map.json",
+  "files": [
+    {
+      "path": "vendor/deno.land/std@0.168.0/fmt/colors.ts",
+      "size": 12420,
+      "sha256": "03ad95e543d2808bc43c17a3dd29d25b43d0f16287fe562a0be89bf632454a12"
+    },
+    {
+      "path": "vendor/deno.land/std@0.168.0/testing/_diff.ts",
+      "size": 11538,
+      "sha256": "a23e7fc2b4d8daa3e158fa06856bedf5334ce2a2831e8bf9e509717f455adb2c"
+    },
+    {
+      "path": "vendor/deno.land/std@0.168.0/testing/_format.ts",
+      "size": 705,
+      "sha256": "cd11136e1797791045e639e9f0f4640d5b4166148796cad37e6ef75f7d7f3832"
+    },
+    {
+      "path": "vendor/deno.land/std@0.168.0/testing/asserts.ts",
+      "size": 25517,
+      "sha256": "51353e79437361d4b02d8e32f3fc83b22231bc8f8d4c841d86fd32b0b0afe940"
+    },
+    {
+      "path": "vendor/import_map.json",
+      "size": 64,
+      "sha256": "7be42cc6771fa70fb3740b6a3630684e6f0995252293735ace9deadca7c3a162"
+    }
+  ]
+}

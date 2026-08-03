@@ -175,3 +175,14 @@
 - Rationale: one strict verifier prevents workflow/script drift and checks the actual distributable boundary rather than inferring it from source layout.
 - Consequences: verification requires a Docker daemon and standard POSIX archive/hash tools; the job fails if smoke output changes, image-owned content is not only `/tinycolor`, forbidden runtimes or JavaScript appear, or image/archive metadata is malformed.
 - Verification evidence: CI records the smoke response, filesystem lists, positive image/archive sizes, SHA-256 values, forbidden-runtime audit, and metadata validation; the committed image evidence is covered by `EVIDENCE_MANIFEST.json`.
+
+## 17. The unchanged-suite bridge vendors and hash-gates Deno Standard Library imports
+
+- Status: Accepted
+- Date: 2026-08-03
+- Context: protected upstream `test.js` imports Deno Standard Library `asserts.ts` by immutable URL, but relying on deno.land during evaluation leaves the otherwise reproducible unchanged-suite bridge network-dependent.
+- Alternatives considered: edit `test.js`; rely on Deno's machine-local cache; commit the Deno 1.46.3 vendor graph with an import map and complete hash manifest.
+- Decision: preserve `test.js` byte-for-byte, commit the four-module Deno vendor graph plus import map, pin all five files by size and SHA-256, and run Deno with `--import-map`, `--cached-only`, and `--no-check`. The last flag prevents a type-only `@types/node` registry lookup for the MJS facade; runtime parsing and every upstream assertion still execute.
+- Rationale: the import map redirects the protected test's exact URL without changing its bytes, while complete file-set verification fails closed on missing, extra, or altered dependencies.
+- Consequences: bridge dependency updates require an explicit Deno 1.46.3 re-vendor and reviewed manifest change. CI prepares the separately hash-gated `test.js` cache, then runs the bridge with `--network none`.
+- Verification evidence: `tests/original-bridge/verify-deno-vendor.cjs` validates the committed graph; bridge regression tests corrupt a disposable `asserts.ts` and confirm rejection; CI executes the unchanged suite without network access; `EVIDENCE_MANIFEST.json` covers the vendor manifest that transitively pins every vendored asset.

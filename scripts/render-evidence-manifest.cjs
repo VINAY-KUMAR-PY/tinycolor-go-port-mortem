@@ -13,6 +13,7 @@ const groups = [
   ['fragile-differential-summary', path.join(repository, 'differential', 'results', 'fragile'), /^summary\.(json|md)$/],
   ['benchmark-result', path.join(repository, 'bench', 'results'), /^(go|reference|cli-throughput|operational)\.json$/],
   ['docker-image-metadata', path.join(repository, 'bench', 'results'), /^production-image-metadata\.json$/],
+  ['bridge-vendor-manifest', path.join(repository, 'tests', 'original-bridge'), /^deno_vendor_manifest\.json$/],
   ['fuzz-output', path.join(repository, 'fuzz', 'results'), /\.txt$/],
 ];
 const artifacts = [];

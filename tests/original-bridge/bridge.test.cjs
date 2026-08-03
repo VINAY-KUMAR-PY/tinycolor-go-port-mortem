@@ -8,6 +8,7 @@ const path = require('node:path');
 const test = require('node:test');
 const { pathToFileURL } = require('node:url');
 const { withTemporaryWorkspace } = require('./runner.cjs');
+const { verifyVendor } = require('./verify-deno-vendor.cjs');
 
 const directory = __dirname;
 const bridgeURL = pathToFileURL(path.join(directory, 'bridge.mjs')).href;
@@ -52,6 +53,16 @@ test('temporary bridge workspaces are removed after success and failure', async 
     throw new Error('intentional');
   }), /intentional/);
   assert.equal(fs.existsSync(failurePath), false);
+});
+
+test('vendored Deno assertions pass exact file-set and SHA-256 gates', async () => {
+  assert.equal(verifyVendor().manifest.files.length, 5);
+  await withTemporaryWorkspace(async (temporary) => {
+    fs.cpSync(path.join(directory, 'vendor'), path.join(temporary, 'vendor'), { recursive: true });
+    fs.copyFileSync(path.join(directory, 'deno_vendor_manifest.json'), path.join(temporary, 'deno_vendor_manifest.json'));
+    fs.appendFileSync(path.join(temporary, 'vendor', 'deno.land', 'std@0.168.0', 'testing', 'asserts.ts'), '\n');
+    assert.throws(() => verifyVendor(temporary), /hash\/size mismatch/);
+  });
 });
 
 test('shim source is limited to the reviewed adaptation allowlist', () => {

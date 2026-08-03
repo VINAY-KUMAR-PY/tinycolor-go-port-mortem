@@ -14,7 +14,7 @@ if (manifest.schemaVersion !== 1 || !Array.isArray(manifest.artifacts)) {
 }
 
 for (const artifact of manifest.artifacts) {
-  if (!/^[a-z0-9][a-z0-9./-]*$/i.test(artifact.path) || artifact.path.includes('..')) {
+  if (!/^[a-z0-9][a-z0-9._/-]*$/i.test(artifact.path) || artifact.path.includes('..')) {
     throw new Error(`unsafe evidence path: ${artifact.path}`);
   }
   const filename = path.join(repository, ...artifact.path.split('/'));

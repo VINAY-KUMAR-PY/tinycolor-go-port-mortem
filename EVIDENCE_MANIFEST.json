@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedUtc": "2026-08-03T04:37:17.711Z",
+  "generatedUtc": "2026-08-03T07:28:51.241Z",
   "note": "Hashes cover compact committed evidence. The ignored Go benchmark raw hash is recorded in bench/results/go.json.",
   "artifacts": [
     {
@@ -146,6 +146,12 @@
       "path": "bench/results/production-image-metadata.json",
       "size": 600,
       "sha256": "0cb5f2c9f180d75a3895abb3d5737ab1de3e8730fcc5b2226e8008d81fcf74fb"
+    },
+    {
+      "kind": "bridge-vendor-manifest",
+      "path": "tests/original-bridge/deno_vendor_manifest.json",
+      "size": 1176,
+      "sha256": "589f5dd0bb2f947a208096ce6c0cd8e470afcd5f11d7ba2bcb0357dd1f060626"
     },
     {
       "kind": "fuzz-output",

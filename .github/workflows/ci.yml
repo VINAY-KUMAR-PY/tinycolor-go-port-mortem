@@ -113,12 +113,15 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Prepare hash-gated offline bridge inputs
+        run: node tests/original-bridge/prepare-offline.cjs
+
       - name: Build pinned bridge toolchain
         run: docker build -f tests/original-bridge/Dockerfile -t tinycolor-original-bridge .
 
-      - name: Run unchanged original assertions through native Go
+      - name: Run unchanged original assertions fully offline through native Go
         shell: bash
-        run: docker run --rm -v "$PWD:/src:ro" tinycolor-original-bridge
+        run: docker run --rm --network none -v "$PWD:/src:ro" tinycolor-original-bridge
 
   docker-verification:
     runs-on: ubuntu-latest
